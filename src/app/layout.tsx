@@ -16,18 +16,18 @@ const inter = Inter({
 
 export const metadata = {
   title: 'CARI_KOS — Premium Boarding House Finder',
-  description: 'Find your perfect kos with style. Swipe through curated listings in Jakarta.',
+  description: 'Find your perfect kos with style. Swipe through curated Jakarta listings.',
   openGraph: {
-    title: 'CARI_KOS — Premium Boarding House Finder',
-    description: 'Find your perfect kos with style.',
+    title: 'CARI_KOS',
+    description: 'Premium boarding house discovery, one swipe at a time.',
   },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning>
-      <body className={`${playfair.variable} ${inter.variable}`}>
-        <div className="app-shell">{children}</div>
+    <html lang="id" className="dark" suppressHydrationWarning>
+      <body className={`${playfair.variable} ${inter.variable} bg-[#0D0C0A] text-[#F5F0E8] antialiased`}>
+        <div className="app-container">{children}</div>
       </body>
     </html>
   );

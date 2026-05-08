@@ -9,14 +9,9 @@ import { formatCurrency, formatDistance } from '@/lib/format';
 import { Kos, kosTypeLabel, useKosStore } from '@/lib/store';
 
 const SWIPE_LIMIT = 110;
-const EXIT_DISTANCE = 520;
 
 type SwipeState = {
-  x: number;
-  y: number;
-  rot: number;
-  dragging: boolean;
-  direction: 'left' | 'right' | null;
+  x: number; y: number; rot: number; dragging: boolean; direction: 'left' | 'right' | null;
 };
 
 const initialSwipe: SwipeState = { x: 0, y: 0, rot: 0, dragging: false, direction: null };
@@ -27,7 +22,6 @@ function makeTransform(index: number, swipe: SwipeState) {
   const y = index === 0 ? swipe.y : offset * 10;
   const rot = index === 0 ? swipe.rot : offset * -1.2;
   const scale = index === 0 ? 1 : 1 - offset * 0.05;
-
   return {
     transform: `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${scale})`,
     opacity: index === 0 ? 1 : Math.max(0.4, 1 - offset * 0.15),
@@ -38,28 +32,21 @@ function KosPhoto({ kos }: { kos: Kos }) {
   return (
     <div
       className="kos-media"
-      style={{ backgroundImage: kos.photos[0] ? `url(${kos.photos[0]})` : undefined, backgroundColor: kos.photos[0] ? undefined : '#E8DED1' }}
+      style={{
+        backgroundImage: kos.photos[0] ? `url(${kos.photos[0]})` : undefined,
+        backgroundColor: kos.photos[0] ? undefined : '#1F1C18',
+      }}
     >
       <div className="kos-overlay">
         <div>
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6,
-            borderRadius: 100, padding: '6px 12px', marginBottom: 10,
-            background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)',
-            fontSize: 11, fontWeight: 600, color: '#FFF',
-          }}>
-            <Sparkles size={13} /> {kosTypeLabel[kos.type]}
-          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md">
+            <Sparkles size={12} /> {kosTypeLabel[kos.type]}
+          </span>
           <h2 className="kos-name">{kos.name}</h2>
         </div>
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 4,
-          borderRadius: 100, padding: '6px 12px',
-          background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)',
-          fontSize: 12, fontWeight: 600, color: '#FFF',
-        }}>
+        <span className="inline-flex items-center gap-1 rounded-full border border-[#B8860B]/40 bg-black/50 px-3 py-1.5 text-xs font-bold text-[#D4A853] backdrop-blur-md">
           <Star size={12} fill="#B8860B" color="#B8860B" /> {kos.rating.toFixed(1)}
-        </div>
+        </span>
       </div>
     </div>
   );
@@ -116,26 +103,22 @@ export default function HomePage() {
 
   if (!currentKos) {
     return (
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 16, padding: 20 }}>
-        <div className="empty-state">
-          <p style={{ fontFamily: 'var(--font-playfair), serif', fontSize: 20, fontWeight: 700, margin: '0 0 8px' }}>
-            Semua kos sudah dilihat
-          </p>
-          <p style={{ margin: 0, fontSize: 14 }}>
-            Tidak ada listing baru saat ini.
-          </p>
-          <button
-            onClick={() => setActiveIndex(0)}
-            style={{
-              marginTop: 16, padding: '10px 24px', borderRadius: 100,
-              border: '1px solid #B8860B', background: 'rgba(184,134,11,0.08)',
-              color: '#B8860B', fontWeight: 600, cursor: 'pointer', fontSize: 14,
-            }}
-          >
-            <RotateCcw size={14} style={{ marginRight: 6 }} />
-            Lihat ulang
-          </button>
-        </div>
+      <div className="empty-state" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
+        <p style={{ fontFamily: 'var(--font-playfair)', fontSize: 24, fontWeight: 700, color: '#F5F0E8' }}>
+          Semua kos sudah dilihat
+        </p>
+        <p style={{ fontSize: 14, color: '#8A8278' }}>Tidak ada listing baru saat ini.</p>
+        <button
+          onClick={() => setActiveIndex(0)}
+          style={{
+            marginTop: 16, padding: '10px 28px', borderRadius: 100,
+            border: '1px solid #B8860B', background: 'rgba(184,134,11,0.08)',
+            color: '#B8860B', fontWeight: 600, cursor: 'pointer', fontSize: 14,
+          }}
+        >
+          <RotateCcw size={14} style={{ marginRight: 6, display: 'inline' }} />
+          Lihat ulang
+        </button>
       </div>
     );
   }
@@ -145,18 +128,10 @@ export default function HomePage() {
       {/* Top bar */}
       <div className="topbar">
         <div className="brand">
-          <h1>Cari Kos</h1>
+          <h1>CARI_KOS</h1>
           <p>Premium listings · Jakarta</p>
         </div>
-        <Link
-          href="/saved"
-          style={{
-            display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px',
-            borderRadius: 100, border: '1px solid #E5E0D5', background: '#FFF',
-            fontSize: 13, fontWeight: 600, color: '#6B6B6B', textDecoration: 'none',
-            transition: 'all 0.2s',
-          }}
-        >
+        <Link href="/saved" className="btn-saved">
           <Heart size={14} />
           Saved ({saved.length})
         </Link>
@@ -165,19 +140,13 @@ export default function HomePage() {
       {/* Counter */}
       <div className="counter-row">
         <div className="badge-live">{remaining} listings tersedia</div>
-        <Link
-          href="/filter"
-          style={{
-            fontSize: 13, color: '#B8860B', fontWeight: 600, textDecoration: 'none',
-            display: 'flex', alignItems: 'center', gap: 4,
-          }}
-        >
+        <Link href="/filter" style={{ fontSize: 13, color: '#B8860B', fontWeight: 600, textDecoration: 'none' }}>
           Filter & Range →
         </Link>
       </div>
 
       {/* Swipe area */}
-      <div className="stack-area">
+      <div className="stack-area" style={{ flex: 1 }}>
         <div className="stack">
           {visibleKos.map((k, i) => {
             const style = makeTransform(i, swipe);
@@ -202,16 +171,16 @@ export default function HomePage() {
                       {formatCurrency(k.price)}
                       <small> / bulan</small>
                     </div>
-                    <div style={{ fontSize: 13, color: '#6B6B6B' }}>
-                      {formatDistance(k.distanceKm)} dari pusat
-                    </div>
+                    <span style={{ fontSize: 13, color: '#8A8278' }}>
+                      {formatDistance(k.distance_km)} dari pusat
+                    </span>
                   </div>
-                  <div className="kos-location">
-                    <MapPin size={13} style={{ display: 'inline', marginRight: 4, color: '#B8860B' }} />
+                  <div style={{ fontSize: 13, color: '#8A8278', display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <MapPin size={13} style={{ color: '#B8860B' }} />
                     {k.address || 'Jakarta'}
                   </div>
                   <div className="chip-row">
-                    {k.amenities?.slice(0, 4).map((a) => (
+                    {k.facilities?.slice(0, 4).map((a) => (
                       <span key={a} className="chip">{a}</span>
                     ))}
                   </div>
@@ -225,13 +194,13 @@ export default function HomePage() {
       {/* Action bar */}
       <div className="action-bar">
         <button className="action-btn skip" onClick={() => { setActiveIndex((i) => i + 1); setSwipe(initialSwipe); }}>
-          <X size={18} /> Skip
+          <X size={20} /> Skip
         </button>
         <button className="action-btn info" onClick={() => currentKos && router.push(`/detail/${currentKos.id}`)}>
-          <Info size={18} /> Detail
+          <Info size={20} /> Detail
         </button>
         <button className="action-btn save" onClick={() => { toggleSaved(currentKos.id); setActiveIndex((i) => i + 1); setSwipe(initialSwipe); }}>
-          <Heart size={18} /> Save
+          <Heart size={20} /> Save
         </button>
       </div>
     </>
