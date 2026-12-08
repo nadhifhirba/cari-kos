@@ -1,7 +1,22 @@
-# CARI_KOS
+# Cari Kos
 
-Pencari kos Jakarta berbentuk tumpukan kartu. Satu kos tampil penuh per layar: foto, harga bulanan,
-jarak dari pusat kota, fasilitas, dan tombol untuk menyimpan atau membuka detail.
+Satu lorong kos sebagai denah: sepuluh pintu, harga tertera di tiap daun pintu, klik untuk membuka kamarnya.
+
+![Denah Lorong B](public/readme/hero.png)
+
+## Apa ini
+
+Pencari kos untuk mahasiswa di Jakarta. Alih-alih tumpukan kartu berisi foto, seluruh daftar digambar
+sebagai denah satu lorong: dua baris kamar mengapit koridor, tiap pintu punya nomor, sewa bulanan, dan
+status (kosong, sedang dibuka, sudah dilihat). Memilih pintu membuka panel kamar di sampingnya: nama,
+harga, jarak, fasilitas, serta tombol simpan, lewati, dan detail.
+
+Halaman lain memakai bahasa gambar yang sama:
+
+- `/filter` menyaring harga, tipe, jarak, dan fasilitas, dengan hasil bergaya indeks kamar.
+- `/detail/[id]` lembar kamar: denah berskala, rincian sewa bulanan dan setahun, fasilitas, catatan
+  pemilik, kontak WhatsApp dan telepon, serta sketsa posisi pintu di lorong.
+- `/saved` daftar kamar yang ditandai, siap dibandingkan sebelum menghubungi pemilik.
 
 ## Menjalankan
 
@@ -9,21 +24,16 @@ jarak dari pusat kota, fasilitas, dan tombol untuk menyimpan atau membuka detail
 npm install
 npm run dev      # http://localhost:3000
 npm run build
-npm start
+npm start        # http://localhost:3000
 ```
 
-## Route
+## Catatan
 
-- `/` tumpukan kartu; geser atau pakai tombol Skip / Detail / Save.
-- `/filter` saringan harga, tipe, jarak, dan fasilitas dengan hasil langsung.
-- `/detail/[id]` rincian kos, harga per tahun, fasilitas, kontak pemilik.
-- `/saved` daftar kos yang ditandai.
+Data kos adalah data contoh di `src/lib/store.ts`, disimpan di memori sehingga kembali ke keadaan awal
+saat halaman dimuat ulang. Foto kamar diganti gambar denah karena daftar ini tidak memakai foto asli;
+nomor kontak juga contoh, bukan pemilik sungguhan. Tipografi: Space Grotesk untuk display dan teks,
+IBM Plex Mono untuk ukuran dan angka.
 
-## Status
-
-Prototipe portofolio. Data kos adalah data contoh di `src/lib/store.ts`; foto memakai URL luar, dan
-kos tanpa foto memakai gradien sebagai pengganti. Simpanan hanya hidup di `localStorage` peramban.
-Nomor kontak adalah data contoh, bukan pemilik sungguhan.
-
-Aksesibilitas: satu `h1`, landmark `main`, tautan lompat ke konten, `:focus-visible` di semua kontrol,
-`aria-pressed` pada tombol saring dan simpan, serta animasi yang berhenti saat `prefers-reduced-motion`.
+Aksesibilitas: satu `h1` per halaman, landmark `main`, tautan lompat ke konten, cincin fokus di semua
+kontrol, `aria-pressed` pada tombol saring, simpan, dan pintu, target sentuh minimal 44 px, serta
+animasi yang berhenti saat `prefers-reduced-motion`.
