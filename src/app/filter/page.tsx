@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
+import { IconStar } from '@/components/icons';
 import { facilitiesCatalog, kosTypeLabel, useKosStore } from '@/lib/store';
 import { formatCurrency, formatDistance } from '@/lib/format';
 
@@ -40,7 +41,7 @@ export default function FilterPage() {
       <div className="topbar">
         <Link className="pill" href="/"><ArrowLeft size={14} /> Back</Link>
         <div className="brand" style={{ textAlign: 'right' }}>
-          <h1>FILTER</h1>
+          <h2 className="type-title" style={{ margin: 0 }}>FILTER</h2>
           <p>Atur harga, tipe, fasilitas, dan jarak.</p>
         </div>
       </div>
@@ -57,14 +58,14 @@ export default function FilterPage() {
             <span>{formatCurrency(800000)}</span>
             <strong>{formatCurrency(maxPrice)}</strong>
           </div>
-          <input className="range" type="range" min={800000} max={3500000} step={50000} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} />
+          <input className="range" type="range" aria-label="Budget maksimal per bulan" min={800000} max={3500000} step={50000} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} />
         </div>
 
         <div className="mini-panel">
           <div className="label">Tipe kos</div>
           <div className="filter-chip-row" style={{ marginTop: 10 }}>
             {typeOptions.map((option) => (
-              <button key={option} className="filter-chip" data-active={type === option} onClick={() => setType(option)}>
+              <button type="button" key={option} className="filter-chip" data-active={type === option} aria-pressed={type === option} onClick={() => setType(option)}>
                 {option === 'all' ? 'Semua' : kosTypeLabel[option]}
               </button>
             ))}
@@ -77,14 +78,14 @@ export default function FilterPage() {
             <span>0 km</span>
             <strong>{maxDistance.toFixed(1)} km</strong>
           </div>
-          <input className="range" type="range" min={0.5} max={5} step={0.1} value={maxDistance} onChange={(e) => setMaxDistance(Number(e.target.value))} />
+          <input className="range" type="range" aria-label="Jarak maksimal dari pusat kota" min={0.5} max={5} step={0.1} value={maxDistance} onChange={(e) => setMaxDistance(Number(e.target.value))} />
         </div>
 
         <div className="mini-panel">
           <div className="label">Fasilitas wajib</div>
           <div className="filter-chip-row" style={{ marginTop: 10 }}>
             {facilitiesCatalog.map((facility) => (
-              <button key={facility} className="filter-chip" data-active={selectedFacilities.includes(facility)} onClick={() => toggleFacility(facility)}>
+              <button type="button" key={facility} className="filter-chip" data-active={selectedFacilities.includes(facility)} aria-pressed={selectedFacilities.includes(facility)} onClick={() => toggleFacility(facility)}>
                 {facility}
               </button>
             ))}
@@ -107,7 +108,9 @@ export default function FilterPage() {
                 <span className="pill">{formatDistance(item.distance_km)}</span>
               </div>
               <p className="subtle" style={{ marginTop: 6 }}>{item.address}</p>
-              <p className="subtle" style={{ marginTop: 6 }}>{formatCurrency(item.price)} • {kosTypeLabel[item.type]} • ★ {item.rating.toFixed(1)}</p>
+              <p className="subtle" style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                {formatCurrency(item.price)} • {kosTypeLabel[item.type]} • <IconStar /> {item.rating.toFixed(1)}
+              </p>
               <div className="chip-row" style={{ marginTop: 10 }}>
                 {item.facilities.slice(0, 4).map((facility) => (
                   <span key={facility} className="chip">{facility}</span>

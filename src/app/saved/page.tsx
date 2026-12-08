@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowRight, BookmarkCheck, Heart } from 'lucide-react';
+import { IconStar } from '@/components/icons';
 import { useKosStore } from '@/lib/store';
 import { formatCurrency, formatDistance } from '@/lib/format';
 
@@ -14,7 +15,7 @@ export default function SavedPage() {
     <div className="saved-page">
       <div className="topbar">
         <div className="brand">
-          <h1>SAVED</h1>
+          <h2 className="type-title" style={{ margin: 0 }}>SAVED</h2>
           <p>Kos yang kamu tandai buat dicek lagi.</p>
         </div>
         <Link className="pill" href="/">Swipe Lagi</Link>
@@ -36,7 +37,7 @@ export default function SavedPage() {
           {savedKos.map((item) => (
             <div key={item.id} className="saved-tile">
               <div className="photo" style={{ background: item.photos[0], minHeight: 130, display: 'flex', alignItems: 'flex-end', padding: 12 }}>
-                <span className="pill" style={{ background: 'rgba(0,0,0,.3)' }}>★ {item.rating.toFixed(1)}</span>
+                <span className="pill" style={{ background: 'rgba(0,0,0,.3)' }}><IconStar /> {item.rating.toFixed(1)}</span>
               </div>
               <div className="content">
                 <h3 style={{ margin: 0, fontSize: 16 }}>{item.name}</h3>

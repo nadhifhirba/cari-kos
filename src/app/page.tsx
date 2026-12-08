@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useMemo, useRef, useState } from 'react';
-import { Heart, Info, RotateCcw, Sparkles, X, MapPin, Star } from 'lucide-react';
+import { Heart, Info, RotateCcw, Sparkles, X, MapPin } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { formatCurrency, formatDistance } from '@/lib/format';
 import { Kos, kosTypeLabel, useKosStore } from '@/lib/store';
+import { IconStar } from '@/components/icons';
 
 const SWIPE_LIMIT = 110;
 
@@ -45,7 +46,7 @@ function KosPhoto({ kos }: { kos: Kos }) {
           <h2 className="kos-name">{kos.name}</h2>
         </div>
         <span className="inline-flex items-center gap-1 rounded-full border border-[#B8860B]/40 bg-black/50 px-3 py-1.5 text-xs font-bold text-[#D4A853] backdrop-blur-md">
-          <Star size={12} fill="#B8860B" color="#B8860B" /> {kos.rating.toFixed(1)}
+          <IconStar className="star-chip" /> {kos.rating.toFixed(1)}
         </span>
       </div>
     </div>
@@ -131,22 +132,22 @@ export default function HomePage() {
           <h1>CARI_KOS</h1>
           <p>Premium listings · Jakarta</p>
         </div>
-        <Link href="/saved" className="btn-saved">
-          <Heart size={14} />
+        <Link href="/saved" className="btn-saved" aria-label={`Tersimpan, ${saved.length} kos`}>
+          <Heart size={14} aria-hidden="true" />
           Saved ({saved.length})
         </Link>
       </div>
 
       {/* Counter */}
       <div className="counter-row">
-        <div className="badge-live">{remaining} listings tersedia</div>
+        <div className="badge-live" aria-live="polite">{remaining} kos tersisa</div>
         <Link href="/filter" style={{ fontSize: 13, color: '#B8860B', fontWeight: 600, textDecoration: 'none' }}>
-          Filter & Range →
+          Atur filter
         </Link>
       </div>
 
       {/* Swipe area */}
-      <div className="stack-area" style={{ flex: 1 }}>
+      <div className="stack-area" role="group" aria-label="Kartu kos, geser atau pakai tombol di bawah" style={{ flex: 1 }}>
         <div className="stack">
           {visibleKos.map((k, i) => {
             const style = makeTransform(i, swipe);
@@ -193,14 +194,14 @@ export default function HomePage() {
 
       {/* Action bar */}
       <div className="action-bar">
-        <button className="action-btn skip" onClick={() => { setActiveIndex((i) => i + 1); setSwipe(initialSwipe); }}>
-          <X size={20} /> Skip
+        <button type="button" className="action-btn skip" aria-label={`Lewati ${currentKos.name}`} onClick={() => { setActiveIndex((i) => i + 1); setSwipe(initialSwipe); }}>
+          <X size={20} aria-hidden="true" /> Skip
         </button>
-        <button className="action-btn info" onClick={() => currentKos && router.push(`/detail/${currentKos.id}`)}>
-          <Info size={20} /> Detail
+        <button type="button" className="action-btn info" aria-label={`Lihat detail ${currentKos.name}`} onClick={() => router.push(`/detail/${currentKos.id}`)}>
+          <Info size={20} aria-hidden="true" /> Detail
         </button>
-        <button className="action-btn save" onClick={() => { toggleSaved(currentKos.id); setActiveIndex((i) => i + 1); setSwipe(initialSwipe); }}>
-          <Heart size={20} /> Save
+        <button type="button" className="action-btn save" aria-label={`Simpan ${currentKos.name}`} onClick={() => { toggleSaved(currentKos.id); setActiveIndex((i) => i + 1); setSwipe(initialSwipe); }}>
+          <Heart size={20} aria-hidden="true" /> Save
         </button>
       </div>
     </>

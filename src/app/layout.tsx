@@ -1,3 +1,4 @@
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Playfair_Display, Inter } from 'next/font/google';
 import './globals.css';
@@ -14,20 +15,31 @@ const inter = Inter({
   display: 'swap',
 });
 
-export const metadata = {
-  title: 'CARI_KOS — Premium Boarding House Finder',
-  description: 'Find your perfect kos with style. Swipe through curated Jakarta listings.',
+export const metadata: Metadata = {
+  title: 'CARI_KOS — Pencari kos Jakarta',
+  description: 'Tumpukan kartu kos Jakarta: harga, jarak, fasilitas, dan kontak pemilik dalam satu layar.',
   openGraph: {
     title: 'CARI_KOS',
-    description: 'Premium boarding house discovery, one swipe at a time.',
+    description: 'Pilih kos satu kartu demi satu kartu.',
   },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0D0C0A',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className="dark" suppressHydrationWarning>
       <body className={`${playfair.variable} ${inter.variable} bg-[#0D0C0A] text-[#F5F0E8] antialiased`}>
-        <div className="app-container">{children}</div>
+        <a className="skip-link" href="#main">Lewati ke konten utama</a>
+        <div className="app-container">
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+        </div>
       </body>
     </html>
   );

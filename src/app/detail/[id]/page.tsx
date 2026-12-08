@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Heart, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { IconStar } from '@/components/icons';
 import { formatCurrency, formatDistance, pricePerYear, waLink } from '@/lib/format';
 import { kosTypeLabel, useKosStore } from '@/lib/store';
 
@@ -27,7 +28,7 @@ export default function DetailPage({ params }: { params: { id: string } }) {
     return (
       <div className="detail-page">
         <div className="hero-card">
-          <button className="pill" onClick={() => router.back()}><ArrowLeft size={14} /> Kembali</button>
+          <button type="button" className="pill" onClick={() => router.back()}><ArrowLeft size={14} aria-hidden="true" /> Kembali</button>
           <h2 className="section-title" style={{ marginTop: 12 }}>Kos tidak ditemukan</h2>
           <p className="subtle" style={{ marginTop: 8 }}>Mungkin kos ini sudah dipindahkan dari stack.</p>
           <Link href="/" className="primary-btn" style={{ marginTop: 16, display: 'inline-flex' }}>Kembali ke beranda</Link>
@@ -44,12 +45,12 @@ export default function DetailPage({ params }: { params: { id: string } }) {
   return (
     <div className="detail-page">
       <div className="topbar">
-        <button className="pill" onClick={() => router.back()}><ArrowLeft size={14} /> Back</button>
-        <button className="pill" onClick={() => toggleSaved(item.id)}>{saved ? <Heart size={14} fill="currentColor" /> : <Heart size={14} />} {saved ? 'Tersimpan' : 'Simpan'}</button>
+        <button type="button" className="pill" onClick={() => router.back()}><ArrowLeft size={14} aria-hidden="true" /> Kembali</button>
+        <button type="button" className="pill" aria-pressed={saved} onClick={() => toggleSaved(item.id)}>{saved ? <Heart size={14} fill="currentColor" aria-hidden="true" /> : <Heart size={14} aria-hidden="true" />} {saved ? 'Tersimpan' : 'Simpan'}</button>
       </div>
 
       <div className="hero-card">
-        <div className="badge-live">{kosTypeLabel[item.type]} • {item.rating.toFixed(1)} ★ • {formatDistance(item.distance_km)}</div>
+        <div className="badge-live">{kosTypeLabel[item.type]} • <IconStar /> {item.rating.toFixed(1)} • {formatDistance(item.distance_km)}</div>
         <h2 className="section-title" style={{ marginTop: 14 }}>{item.name}</h2>
         <p className="subtle" style={{ marginTop: 6 }}>{item.address}</p>
       </div>
@@ -106,12 +107,12 @@ export default function DetailPage({ params }: { params: { id: string } }) {
         <div className="label">Peta area</div>
         <div style={{ marginTop: 10, borderRadius: 20, minHeight: 160, border: '1px solid rgba(255,255,255,.08)', background: 'radial-gradient(circle at 30% 25%, rgba(249,115,22,.26), transparent 20%), linear-gradient(135deg, rgba(39,39,42,.9), rgba(15,23,42,.98))', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 8 }}>
           <MapPin size={26} color="#f97316" />
-          <span style={{ color: '#f4f4f5' }}>Map placeholder area {formatDistance(item.distance_km)} dari titik acuan</span>
+          <span style={{ color: '#f4f4f5' }}>Peta area: {formatDistance(item.distance_km)} dari titik acuan (sketsa, bukan peta asli)</span>
         </div>
       </div>
 
       <div className="detail-actions">
-        <button className="primary-btn" onClick={() => toggleSaved(item.id)}><Heart size={16} /> {saved ? 'Hapus dari Saved' : 'Simpan Kos'}</button>
+        <button type="button" className="primary-btn" onClick={() => toggleSaved(item.id)}><Heart size={16} /> {saved ? 'Hapus dari Saved' : 'Simpan Kos'}</button>
         <a className="link-btn" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Hubungi Pemilik</a>
         <a className="link-btn" href={`tel:+62${item.contact.replace(/^0/, '')}`}><Phone size={16} /> Telepon</a>
       </div>
