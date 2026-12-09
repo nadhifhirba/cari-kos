@@ -51,21 +51,21 @@ export default function FilterPage() {
   return (
     <>
       <section className="page-head">
-        <Link href="/" className="back-link mono">
+        <Link href="/" className="back-link">
           <IconBack /> Denah
         </Link>
-        <h1 className="display-sm">Saring denah</h1>
+        <h1 className="display-sm">Filter kamar</h1>
         <p className="lede">
-          Batasi harga, tipe, jarak, dan fasilitas; daftar kamar ikut menyusut tiap syarat.
+          Atur harga, tipe, jarak, dan fasilitas; daftar menyusut tiap syarat.
         </p>
       </section>
 
-      <div className="filter-layout">
+      <div className="filter-layout paper">
         <section className="controls" aria-label="Penyaring kamar">
           <div className="control">
             <div className="control-head">
               <span className="control-label">Harga maksimal</span>
-              <span className="control-value mono">{formatCurrency(maxPrice)}</span>
+              <span className="control-value">{formatCurrency(maxPrice)}</span>
             </div>
             <input
               className="range"
@@ -77,7 +77,7 @@ export default function FilterPage() {
               value={maxPrice}
               onChange={(event) => setMaxPrice(Number(event.target.value))}
             />
-            <div className="scale mono" aria-hidden="true">
+            <div className="scale" aria-hidden="true">
               <span>{formatCurrency(MIN_PRICE)}</span>
               <span>{formatCurrency(MAX_PRICE)}</span>
             </div>
@@ -106,19 +106,19 @@ export default function FilterPage() {
           <div className="control">
             <div className="control-head">
               <span className="control-label">Jarak maksimal</span>
-              <span className="control-value mono">{maxDistance.toFixed(1).replace('.', ',')} km</span>
+              <span className="control-value">{maxDistance.toFixed(1).replace('.', ',')} km</span>
             </div>
             <input
               className="range"
               type="range"
-              aria-label="Jarak maksimal dari titik acuan"
+              aria-label="Jarak maksimal dari stasiun terdekat"
               min={0.5}
               max={5}
               step={0.1}
               value={maxDistance}
               onChange={(event) => setMaxDistance(Number(event.target.value))}
             />
-            <div className="scale mono" aria-hidden="true">
+            <div className="scale" aria-hidden="true">
               <span>0,5 km</span>
               <span>5,0 km</span>
             </div>
@@ -127,7 +127,7 @@ export default function FilterPage() {
           <div className="control">
             <div className="control-head">
               <span className="control-label">Fasilitas wajib</span>
-              <span className="control-value mono">{selectedFacilities.length} dipilih</span>
+              <span className="control-value">{selectedFacilities.length} dipilih</span>
             </div>
             <div className="checks">
               {facilitiesCatalog.map((facility) => (
@@ -147,7 +147,7 @@ export default function FilterPage() {
           </div>
 
           <div className="control-foot">
-            <span className="mono">
+            <span>
               {activeCount === 0 ? 'Belum ada syarat' : `${activeCount} syarat aktif`}
             </span>
             <button type="button" className="text-btn" onClick={reset} disabled={activeCount === 0}>
@@ -162,12 +162,12 @@ export default function FilterPage() {
               <span className="count-figure">{String(filtered.length).padStart(2, '0')}</span> kamar
               cocok
             </h2>
-            <span className="mono">dari {kos.length} pintu</span>
+            <span>dari {kos.length} pintu</span>
           </div>
 
           {filtered.length === 0 ? (
             <div className="empty">
-              <p className="mono">Tidak ada kamar</p>
+              <p className="empty-title">Tidak ada kamar</p>
               <p className="body-copy">
                 Tidak ada kamar yang lolos semua syarat ini. Longgarkan harga atau kurangi fasilitas
                 wajib, lalu lihat lagi.
@@ -183,15 +183,15 @@ export default function FilterPage() {
                 return (
                   <li key={item.id}>
                     <Link className="index-row" href={`/detail/${item.id}`}>
-                      <span className="index-no mono">{number}</span>
+                      <span className="index-no">{number}</span>
                       <span className="index-main">
                         <span className="index-name">{item.name}</span>
-                        <span className="index-meta mono">
+                        <span className="index-meta">
                           {kosTypeLabel[item.type]} · {formatDistance(item.distance_km)} ·{' '}
                           {item.rating.toFixed(1).replace('.', ',')}
                         </span>
                       </span>
-                      <span className="index-rent mono">{formatCurrency(item.price)}</span>
+                      <span className="index-rent">{formatCurrency(item.price)}</span>
                       <span className="index-go" aria-hidden="true">
                         <IconArrow />
                       </span>

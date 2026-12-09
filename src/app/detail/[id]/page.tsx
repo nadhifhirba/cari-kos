@@ -19,7 +19,7 @@ export default function DetailPage() {
     return (
       <>
         <section className="page-head">
-          <Link href="/" className="back-link mono">
+          <Link href="/" className="back-link">
             <IconBack /> Denah
           </Link>
           <h1 className="display-sm">Kamar tidak ada di denah</h1>
@@ -41,7 +41,7 @@ export default function DetailPage() {
   return (
     <>
       <div className="detail-bar">
-        <button type="button" className="back-link mono" onClick={() => router.back()}>
+        <button type="button" className="back-link" onClick={() => router.back()}>
           <IconBack /> Kembali
         </button>
         <button
@@ -56,21 +56,22 @@ export default function DetailPage() {
       </div>
 
       <section className="detail-head">
-        <p className="mono detail-key">
+        <p className="detail-key">
           Kamar {number} · {kosTypeLabel[item.type]}
         </p>
         <h1 className="display-sm">{item.name}</h1>
         <p className="detail-sub">
-          {item.address} · {formatDistance(item.distance_km)} dari titik acuan ·{' '}
+          {item.address} · {formatDistance(item.distance_km)} dari stasiun terdekat ·{' '}
           <IconStar /> {item.rating.toFixed(1).replace('.', ',')}
         </p>
       </section>
 
+      <div className="paper">
       <div className="detail-layout">
         <figure className="figure">
           <RoomDrawing kode={item.id} label={`Denah ${item.name}`} />
-          <figcaption className="mono">
-            Gbr. 01 · denah kamar {number}, skala 1:100. Ukuran adalah perkiraan dari data contoh.
+          <figcaption>
+            Gbr. 01 · denah kamar {number}. Ukuran perkiraan, cek langsung saat survei.
           </figcaption>
         </figure>
 
@@ -79,15 +80,15 @@ export default function DetailPage() {
           <dl className="spec-list">
             <div className="spec-row">
               <dt>Sewa bulanan</dt>
-              <dd className="mono">{formatCurrency(item.price)}</dd>
+              <dd>{formatCurrency(item.price)}</dd>
             </div>
             <div className="spec-row">
-              <dt>Sewa setahun</dt>
-              <dd className="mono">{formatCurrency(pricePerYear(item.price))}</dd>
+              <dt>Sewa tahunan</dt>
+              <dd>{formatCurrency(pricePerYear(item.price))}</dd>
             </div>
             <div className="spec-row">
               <dt>Jarak</dt>
-              <dd className="mono">{formatDistance(item.distance_km)}</dd>
+              <dd>{formatDistance(item.distance_km)}</dd>
             </div>
             <div className="spec-row">
               <dt>Tipe</dt>
@@ -95,7 +96,7 @@ export default function DetailPage() {
             </div>
             <div className="spec-row">
               <dt>Kontak pemilik</dt>
-              <dd className="mono">{item.contact}</dd>
+              <dd>{item.contact}</dd>
             </div>
             <div className="spec-row">
               <dt>Status</dt>
@@ -131,7 +132,7 @@ export default function DetailPage() {
       </section>
 
       <section className="block">
-        <h2 className="section-head">Gambar lain</h2>
+        <h2 className="section-head">Tata letak lain</h2>
         <div className="figure-row">
           {item.photos.map((photo, photoIndex) => (
             <figure className="figure figure-small" key={photoIndex} data-photo={photo ? 'ada' : 'kosong'}>
@@ -140,8 +141,8 @@ export default function DetailPage() {
                 variant={photoIndex + 1}
                 label={`Gambar tambahan ${photoIndex + 1} untuk ${item.name}`}
               />
-              <figcaption className="mono">
-                Gbr. 0{photoIndex + 2} · tampak dalam kamar
+              <figcaption>
+                Gbr. 0{photoIndex + 2} · tata letak alternatif
               </figcaption>
             </figure>
           ))}
@@ -171,8 +172,8 @@ export default function DetailPage() {
               Kamar {number}
             </text>
           </svg>
-          <p className="mono">
-            {formatDistance(item.distance_km)} dari titik acuan · urutan pintu di Lorong B
+          <p>
+            {formatDistance(item.distance_km)} dari stasiun terdekat · urutan pintu di Lorong B
           </p>
         </div>
       </section>
@@ -184,6 +185,7 @@ export default function DetailPage() {
         <Link className="btn btn-quiet" href="/saved">
           Kamar tersimpan <IconArrow />
         </Link>
+      </div>
       </div>
     </>
   );

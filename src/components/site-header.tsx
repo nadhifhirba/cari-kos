@@ -6,7 +6,7 @@ import { useKosStore } from '@/lib/store';
 
 const links = [
   { href: '/', label: 'Denah' },
-  { href: '/filter', label: 'Saring' },
+  { href: '/filter', label: 'Filter' },
   { href: '/saved', label: 'Simpanan' },
 ];
 
@@ -18,7 +18,11 @@ export default function SiteHeader() {
     <header className="site-head">
       <div className="site-head-inner">
         <Link href="/" className="wordmark">
-          Cari Kos
+          <svg className="wordmark-door" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+            <path d="M2 18V2" />
+            <path d="M2 18A16 16 0 0 1 18 2" />
+          </svg>
+          Lorong
         </Link>
         <nav className="site-nav" aria-label="Halaman utama">
           {links.map((link) => {

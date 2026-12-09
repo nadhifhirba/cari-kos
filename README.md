@@ -1,22 +1,19 @@
-# Cari Kos
+# Lorong
 
-Satu lorong kos sebagai denah: sepuluh pintu, harga tertera di tiap daun pintu, klik untuk membuka kamarnya.
+Cari kos lewat denah satu lorong: sepuluh pintu, sewa bulanan tertera di tiap pintu, ketuk untuk membukanya.
 
 ![Denah Lorong B](public/readme/hero.png)
 
 ## Apa ini
 
-Pencari kos untuk mahasiswa di Jakarta. Alih-alih tumpukan kartu berisi foto, seluruh daftar digambar
-sebagai denah satu lorong: dua baris kamar mengapit koridor, tiap pintu punya nomor, sewa bulanan, dan
-status (kosong, sedang dibuka, sudah dilihat). Memilih pintu membuka panel kamar di sampingnya: nama,
-harga, jarak, fasilitas, serta tombol simpan, lewati, dan detail.
+Pencari kos untuk mahasiswa dan pekerja muda di Jakarta. Denah lorong memakai sekitar 70% layar: dua baris
+kamar mengapit koridor, tiap pintu menampilkan nomor dan sewa. Mengetuk pintu membuka panel kamar di
+sampingnya (harga, jarak, fasilitas, catatan pemilik) dengan tombol Detail kamar dan Simpan. Di bawah denah
+ada daftar semua kamar yang bisa diurutkan dari yang termurah atau terdekat.
 
-Halaman lain memakai bahasa gambar yang sama:
-
-- `/filter` menyaring harga, tipe, jarak, dan fasilitas, dengan hasil bergaya indeks kamar.
-- `/detail/[id]` lembar kamar: denah berskala, rincian sewa bulanan dan setahun, fasilitas, catatan
-  pemilik, kontak WhatsApp dan telepon, serta sketsa posisi pintu di lorong.
-- `/saved` daftar kamar yang ditandai, siap dibandingkan sebelum menghubungi pemilik.
+- `/filter` menyaring harga, tipe, jarak, dan fasilitas dengan hasil berupa daftar kamar.
+- `/detail/[id]` denah kamar berskala, rincian sewa bulanan dan tahunan, fasilitas, kontak WhatsApp dan telepon.
+- `/saved` daftar kamar yang ditandai untuk dibandingkan.
 
 ## Menjalankan
 
@@ -24,16 +21,11 @@ Halaman lain memakai bahasa gambar yang sama:
 npm install
 npm run dev      # http://localhost:3000
 npm run build
-npm start        # http://localhost:3000
+npm start
 ```
 
 ## Catatan
 
-Data kos adalah data contoh di `src/lib/store.ts`, disimpan di memori sehingga kembali ke keadaan awal
-saat halaman dimuat ulang. Foto kamar diganti gambar denah karena daftar ini tidak memakai foto asli;
-nomor kontak juga contoh, bukan pemilik sungguhan. Tipografi: Space Grotesk untuk display dan teks,
-IBM Plex Mono untuk ukuran dan angka.
-
-Aksesibilitas: satu `h1` per halaman, landmark `main`, tautan lompat ke konten, cincin fokus di semua
-kontrol, `aria-pressed` pada tombol saring, simpan, dan pintu, target sentuh minimal 44 px, serta
-animasi yang berhenti saat `prefers-reduced-motion`.
+Data kos adalah data contoh di `src/lib/store.ts`, disimpan di memori dan kembali ke awal saat halaman
+dimuat ulang. Nomor kontak juga contoh. Tipografi: Red Hat Display untuk judul, Red Hat Text untuk teks,
+Red Hat Mono untuk nomor kamar dan ukuran.

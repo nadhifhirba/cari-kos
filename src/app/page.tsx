@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { DoorSwing, IconArrow, IconHeart, IconStar } from '@/components/icons';
-import { formatCurrency, formatDistance } from '@/lib/format';
+import { formatCurrency, formatDistance, formatShort } from '@/lib/format';
 import { Kos, kosTypeLabel, useKosStore } from '@/lib/store';
 
 const SWIPE_LIMIT = 96;
@@ -12,6 +12,8 @@ const SWIPE_LIMIT = 96;
 function roomNumber(index: number) {
   return String(index + 1).padStart(2, '0');
 }
+
+type SortKey = 'harga' | 'jarak';
 
 type DragState = { dx: number; active: boolean };
 
@@ -25,6 +27,7 @@ export default function HomePage() {
   const [activeId, setActiveId] = useState<string | null>(kosList[0]?.id ?? null);
   const [seen, setSeen] = useState<string[]>([]);
   const [drag, setDrag] = useState<DragState>(idleDrag);
+  const [sortBy, setSortBy] = useState<SortKey>('harga');
   const startRef = useRef<{ x: number; y: number } | null>(null);
 
   const openRooms = useMemo(
@@ -34,6 +37,23 @@ export default function HomePage() {
 
   const active = kosList.find((item) => item.id === activeId) ?? openRooms[0] ?? null;
   const activeIndex = active ? kosList.findIndex((item) => item.id === active.id) : -1;
+
+  const pick = (id: string) => {
+    if (activeId && activeId !== id) {
+      setSeen((current) => (current.includes(activeId) ? current : [...current, activeId]));
+    }
+    setActiveId(id);
+  };
+
+  const sorted = useMemo(
+    () =>
+      [...kosList].sort((a, b) =>
+        sortBy === 'harga' ? a.price - b.price : a.distance_km - b.distance_km
+      ),
+    [kosList, sortBy]
+  );
+  const cheapest = Math.min(...kosList.map((item) => item.price));
+  const priciest = Math.max(...kosList.map((item) => item.price));
 
   const advance = (fromId: string) => {
     const from = kosList.findIndex((item) => item.id === fromId);
@@ -90,18 +110,16 @@ export default function HomePage() {
       <section className="intro">
         <h1 className="display">Lorong B</h1>
         <p className="lede">
-          Sepuluh pintu, satu lorong. Harga tertera di pintu; buka untuk lihat kamar.
+          Sepuluh pintu, satu lorong. Sewa tertera di pintu; ketuk untuk membukanya.
         </p>
         <div className="intro-foot">
           <p className="count">
-            <span className="count-figure">{String(openRooms.length).padStart(2, '0')}</span>
-            <span className="count-label">kamar kosong dari {kosList.length}</span>
+            <span className="count-figure">{kosList.length}</span>
+            <span className="count-label">
+              pintu · {formatShort(cheapest)} sampai {formatShort(priciest)} per bulan
+            </span>
           </p>
           <ul className="legend" aria-label="Keterangan denah">
-            <li>
-              <span className="swatch" data-kind="free" aria-hidden="true" />
-              Kosong
-            </li>
             <li>
               <span className="swatch" data-kind="picked" aria-hidden="true" />
               Sedang dibuka
@@ -110,22 +128,16 @@ export default function HomePage() {
               <span className="swatch" data-kind="seen" aria-hidden="true" />
               Sudah dilihat
             </li>
+            <li>
+              <span className="swatch" data-kind="saved" aria-hidden="true" />
+              Tersimpan
+            </li>
           </ul>
         </div>
       </section>
 
       <div className="plan-layout">
         <section className="plan-panel" aria-label="Denah Lorong B">
-          <div className="plan-rail" aria-hidden="true">
-            <span className="rail-tick" />
-            <span className="rail-line" />
-            <span className="rail-tick" />
-            <span className="rail-tick" />
-            <span className="rail-line" />
-            <span className="rail-tick" />
-            <span className="rail-label">15,0 m</span>
-          </div>
-
           <div className="plan">
             <div className="col">
               {kosList.slice(0, 5).map((item, index) => (
@@ -136,7 +148,7 @@ export default function HomePage() {
                   side="l"
                   selected={active?.id === item.id}
                   state={saved.includes(item.id) ? 'saved' : seen.includes(item.id) ? 'seen' : 'free'}
-                  onPick={setActiveId}
+                  onPick={pick}
                 />
               ))}
             </div>
@@ -155,24 +167,19 @@ export default function HomePage() {
                   side="r"
                   selected={active?.id === item.id}
                   state={saved.includes(item.id) ? 'saved' : seen.includes(item.id) ? 'seen' : 'free'}
-                  onPick={setActiveId}
+                  onPick={pick}
                 />
               ))}
             </div>
           </div>
 
-          <div className="plan-foot">
-            <p className="plan-note mono">Skala 1:100 · denah contoh, bukan gambar kerja</p>
-            <div className="scale-bar" aria-hidden="true">
-              <svg viewBox="0 0 72 12" width="72" height="12">
-                <line x1="0" y1="6" x2="72" y2="6" />
-                <line x1="0" y1="0" x2="0" y2="12" />
-                <line x1="36" y1="3" x2="36" y2="12" />
-                <line x1="72" y1="0" x2="72" y2="12" />
-              </svg>
-              <span className="mono">0</span>
-              <span className="mono">5 m</span>
-            </div>
+          <div className="plan-foot" aria-hidden="true">
+            <svg viewBox="0 0 100 12" preserveAspectRatio="none" className="dim-line">
+              <line x1="0" y1="6" x2="100" y2="6" vectorEffect="non-scaling-stroke" />
+              <line x1="0" y1="0" x2="0" y2="12" vectorEffect="non-scaling-stroke" />
+              <line x1="100" y1="0" x2="100" y2="12" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <span className="dim-text">15,0 m</span>
           </div>
         </section>
 
@@ -192,9 +199,9 @@ export default function HomePage() {
           {active ? (
             <>
               <div className="sheet-key">
-                <span className="mono">Kamar {roomNumber(activeIndex)}</span>
-                <span className="mono">{kosTypeLabel[active.type]}</span>
-                <span className="mono sheet-rating">
+                <span className="dim-text">Kamar {roomNumber(activeIndex)}</span>
+                <span>{kosTypeLabel[active.type]}</span>
+                <span className="sheet-rating">
                   <IconStar /> {active.rating.toFixed(1).replace('.', ',')}
                 </span>
               </div>
@@ -207,10 +214,11 @@ export default function HomePage() {
               </p>
 
               <p className="sheet-address">{active.address}</p>
-              <p className="sheet-distance mono">{formatDistance(active.distance_km)} dari titik acuan</p>
+              <p className="sheet-distance">{formatDistance(active.distance_km)} dari stasiun terdekat</p>
+              <p className="sheet-desc">{active.description}</p>
 
               <ul className="tags" aria-label="Fasilitas">
-                {active.facilities.slice(0, 4).map((facility) => (
+                {active.facilities.map((facility) => (
                   <li key={facility} className="tag">
                     {facility}
                   </li>
@@ -218,24 +226,21 @@ export default function HomePage() {
               </ul>
 
               <div className="sheet-actions">
+                <Link className="btn btn-primary" href={`/detail/${active.id}`}>
+                  Detail kamar <IconArrow />
+                </Link>
                 <button
                   type="button"
-                  className="btn btn-ink"
+                  className="btn btn-ghost"
                   aria-pressed={saved.includes(active.id)}
                   onClick={() => save(active.id)}
                 >
                   <IconHeart filled={saved.includes(active.id)} />
                   {saved.includes(active.id) ? 'Tersimpan' : 'Simpan'}
                 </button>
-                <button type="button" className="btn btn-line" onClick={() => skip(active.id)}>
-                  Lewati
-                </button>
-                <Link className="btn btn-quiet" href={`/detail/${active.id}`}>
-                  Detail kamar <IconArrow />
-                </Link>
               </div>
 
-              <p className="sheet-hint mono">Geser kartu ke kiri untuk lewati, ke kanan untuk simpan.</p>
+              <p className="sheet-hint">Geser kartu ke kanan untuk simpan, ke kiri untuk pindah ke pintu berikutnya.</p>
             </>
           ) : (
             <div className="sheet-empty">
@@ -244,10 +249,10 @@ export default function HomePage() {
                 Sepuluh kamar sudah kamu lihat atau simpan. Buka ulang denah untuk memeriksa lagi.
               </p>
               <div className="sheet-actions">
-                <button type="button" className="btn btn-ink" onClick={resetPlan}>
+                <button type="button" className="btn btn-primary" onClick={resetPlan}>
                   Buka ulang denah
                 </button>
-                <Link className="btn btn-quiet" href="/saved">
+                <Link className="btn btn-ghost" href="/saved">
                   Lihat simpanan <IconArrow />
                 </Link>
               </div>
@@ -256,19 +261,53 @@ export default function HomePage() {
         </aside>
       </div>
 
-      <section className="afterword">
-        <h2 className="section-head">Cara baca denah</h2>
-        <ul className="note-list">
-          <li>Kotak adalah kamar, garis lengkung di sisi lorong adalah daun pintu.</li>
-          <li>Kamar yang kamu buka berubah warna; kamar yang dilewati jadi abu-abu.</li>
-          <li>Harga di pintu adalah sewa bulanan; konfirmasi biaya lain ke pemilik.</li>
-        </ul>
+      <section className="roster" aria-label="Daftar kamar">
+        <div className="roster-head">
+          <h2 className="section-head">Semua kamar</h2>
+          <div className="seg" role="group" aria-label="Urutkan daftar">
+            {(['harga', 'jarak'] as const).map((option) => (
+              <button
+                type="button"
+                key={option}
+                className="seg-btn"
+                data-active={sortBy === option}
+                aria-pressed={sortBy === option}
+                onClick={() => setSortBy(option)}
+              >
+                {option === 'harga' ? 'Termurah' : 'Terdekat'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <ol className="index">
+          {sorted.map((item) => (
+            <li key={item.id}>
+              <Link
+                className="index-row"
+                href={`/detail/${item.id}`}
+                data-current={active?.id === item.id}
+              >
+                <span className="index-no">{roomNumber(kosList.indexOf(item))}</span>
+                <span className="index-main">
+                  <span className="index-name">{item.name}</span>
+                  <span className="index-meta">
+                    {kosTypeLabel[item.type]} · {formatDistance(item.distance_km)}
+                  </span>
+                </span>
+                <span className="index-rent">{formatCurrency(item.price)}</span>
+                <span className="index-go" aria-hidden="true">
+                  <IconArrow />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
         <div className="afterword-links">
-          <Link className="btn btn-line" href="/filter">
-            Saring berdasarkan harga dan fasilitas
+          <Link className="btn btn-ghost" href="/filter">
+            Filter harga dan fasilitas
           </Link>
-          <Link className="btn btn-line" href="/saved">
-            Kamar yang sudah disimpan
+          <Link className="btn btn-ghost" href="/saved">
+            Kamar tersimpan
           </Link>
         </div>
       </section>
@@ -294,19 +333,18 @@ function Door({ item, index, side, selected, state, onPick }: DoorProps) {
       data-state={state}
       data-selected={selected}
       aria-pressed={selected}
-      aria-label={`Kamar ${roomNumber(index)}, ${item.name}, ${formatCurrency(item.price)}, ${
-        state === 'saved' ? 'tersimpan' : state === 'seen' ? 'sudah dilihat' : 'kosong'
+      aria-label={`Kamar ${roomNumber(index)}, ${item.name}, ${formatCurrency(item.price)} per bulan${
+        state === 'saved' ? ', tersimpan' : state === 'seen' ? ', sudah dilihat' : ''
       }`}
       onClick={() => onPick(item.id)}
     >
       <span className="door-top">
-        <span className="door-no mono">{roomNumber(index)}</span>
-        <span className="door-state mono">
-          {state === 'saved' ? 'Tersimpan' : state === 'seen' ? 'Dilihat' : 'Kosong'}
-        </span>
+        <span className="door-no">{roomNumber(index)}</span>
+        {state === 'saved' ? <span className="door-state">Simpan</span> : null}
+        {state === 'seen' ? <span className="door-state">Dilihat</span> : null}
       </span>
       <span className="door-name">{item.name}</span>
-      <span className="door-rent mono">{formatCurrency(item.price)}</span>
+      <span className="door-rent">{formatShort(item.price)}</span>
       <DoorSwing open={selected} side={side} />
     </button>
   );

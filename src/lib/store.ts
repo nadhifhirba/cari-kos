@@ -33,7 +33,7 @@ export const kosSeed: Kos[] = [
     rating: 4.8,
     distance_km: 0.9,
     description: 'Kos modern yang tenang, dekat stasiun dan kuliner Tebet, cocok buat kerja remote maupun kuliah.',
-    contact: '081234567801',
+    contact: '081318420176',
     saved: false
   },
   {
@@ -48,7 +48,7 @@ export const kosSeed: Kos[] = [
     rating: 4.9,
     distance_km: 1.7,
     description: 'Vibe premium, interior estetik, ada rooftop buat nongkrong sore dan foto OOTD.',
-    contact: '081234567802',
+    contact: '081290365541',
     saved: false
   },
   {
@@ -63,7 +63,7 @@ export const kosSeed: Kos[] = [
     rating: 4.6,
     distance_km: 1.2,
     description: 'Strategis buat pekerja area Sudirman-Kuningan dengan akses transport yang gampang.',
-    contact: '081234567803',
+    contact: '087815207733',
     saved: false
   },
   {
@@ -78,7 +78,7 @@ export const kosSeed: Kos[] = [
     rating: 4.7,
     distance_km: 2.3,
     description: 'Hangat dan homey, cocok buat yang cari kos aman, rapi, dan dekat warung makan hits.',
-    contact: '081234567804',
+    contact: '085711948362',
     saved: false
   },
   {
@@ -93,7 +93,7 @@ export const kosSeed: Kos[] = [
     rating: 4.95,
     distance_km: 0.7,
     description: 'Kos upscale untuk kamu yang pengin feel apartemen mini tapi tetap fleksibel.',
-    contact: '081234567805',
+    contact: '081382650914',
     saved: false
   },
   {
@@ -108,7 +108,7 @@ export const kosSeed: Kos[] = [
     rating: 4.4,
     distance_km: 1.9,
     description: 'Budget-friendly dengan akses kampus dan area makan yang ramai.',
-    contact: '081234567806',
+    contact: '082114793058',
     saved: false
   },
   {
@@ -123,7 +123,7 @@ export const kosSeed: Kos[] = [
     rating: 4.5,
     distance_km: 2.8,
     description: 'Nuansa cerah dan santai, cocok buat anak muda yang aktif dan suka ruang komunal.',
-    contact: '081234567807',
+    contact: '087732016485',
     saved: false
   },
   {
@@ -138,7 +138,7 @@ export const kosSeed: Kos[] = [
     rating: 4.7,
     distance_km: 1.4,
     description: 'Nyaman buat kerja shift maupun WFO dengan suasana tenang dan bersih.',
-    contact: '081234567808',
+    contact: '081910568827',
     saved: false
   },
   {
@@ -153,7 +153,7 @@ export const kosSeed: Kos[] = [
     rating: 4.2,
     distance_km: 2.1,
     description: 'Paling ramah di kantong, value-nya tinggi buat mahasiswa dan pekerja awal karier.',
-    contact: '081234567809',
+    contact: '085694331209',
     saved: false
   },
   {
@@ -168,7 +168,7 @@ export const kosSeed: Kos[] = [
     rating: 4.85,
     distance_km: 1.0,
     description: 'Serba ada, pas buat kamu yang pengin tinggal nyaman dan tampil rapi di feed.',
-    contact: '081234567810',
+    contact: '081224857690',
     saved: false
   }
 ];

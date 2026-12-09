@@ -19,8 +19,8 @@ export default function RoomDrawing({ kode, variant = 0, label }: RoomDrawingPro
   const doorWidth = 34;
   const windowStart = 30 + (base % 3) * 12;
   const windowWidth = 54;
-  const metresX = ((width / 70) * 1).toFixed(1).replace('.', ',');
-  const metresY = ((depth / 46) * 1).toFixed(1).replace('.', ',');
+  const metresX = (width / 56).toFixed(1).replace('.', ',');
+  const metresY = (depth / 56).toFixed(1).replace('.', ',');
 
   return (
     <svg
@@ -64,7 +64,7 @@ export default function RoomDrawing({ kode, variant = 0, label }: RoomDrawingPro
         <line x1={originX} y1={originY - 25} x2={originX} y2={originY - 15} className="dwg-thin" />
         <line x1={originX + width} y1={originY - 25} x2={originX + width} y2={originY - 15} className="dwg-thin" />
         <text x={originX + width / 2} y={originY - 26} textAnchor="middle" className="dwg-text">
-          {metresX} m
+          {metresX} m
         </text>
       </g>
 
@@ -79,7 +79,7 @@ export default function RoomDrawing({ kode, variant = 0, label }: RoomDrawingPro
           className="dwg-text"
           transform={`rotate(-90 ${originX - 26} ${originY + depth / 2})`}
         >
-          {metresY} m
+          {metresY} m
         </text>
       </g>
 
