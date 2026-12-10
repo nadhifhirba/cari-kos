@@ -1,11 +1,11 @@
-export const formatCurrency = (value: number) =>
-  new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0
-  }).format(value);
+const NBSP = '\u00a0';
 
-export const formatDistance = (value: number) => `${value.toFixed(1).replace('.', ',')} km`;
+export const formatCurrency = (value: number) =>
+  `Rp${NBSP}${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value)}`;
+
+export const formatDistance = (value: number) => `${value.toFixed(1).replace('.', ',')}${NBSP}km`;
+
+export const formatRating = (value: number) => value.toFixed(1).replace('.', ',');
 
 export const pricePerYear = (value: number) => value * 12;
 
@@ -15,4 +15,6 @@ export const waLink = (phone: string, name: string) =>
   )}`;
 
 export const formatShort = (value: number) =>
-  `Rp ${(value / 1000000).toFixed(2).replace(/0$/, '').replace('.', ',')} jt`;
+  `Rp${NBSP}${(value / 1000000).toFixed(2).replace(/0$/, '').replace('.', ',')}${NBSP}jt`;
+
+export const roomNumber = (index: number) => String(index + 1).padStart(2, '0');

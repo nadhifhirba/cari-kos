@@ -2,98 +2,98 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { IconArrow, IconBack } from '@/components/icons';
+import { IconArrow } from '@/components/icons';
 import { facilitiesCatalog, kosTypeLabel, useKosStore } from '@/lib/store';
-import { formatCurrency, formatDistance } from '@/lib/format';
+import { formatCurrency, formatDistance, formatRating, roomNumber } from '@/lib/format';
 
-const typeOptions: Array<'all' | 'putra' | 'putri' | 'campur'> = ['all', 'putra', 'putri', 'campur'];
-const MIN_PRICE = 800000;
-const MAX_PRICE = 3500000;
+type TypeOption = 'all' | 'putra' | 'putri' | 'campur';
+const typeOptions: TypeOption[] = ['all', 'putra', 'putri', 'campur'];
+const DEFAULT_PRICE = '3500000';
+const PRICE_CEILING = 20000000;
+
+function priceError(raw: string): string | null {
+  const text = raw.trim();
+  if (text === '') return 'Isi harga maksimal dulu.';
+  if (text.startsWith('-')) return 'Harga tidak boleh negatif.';
+  if (!/^\d+$/.test(text)) return 'Tulis angka saja, tanpa titik, koma, atau huruf.';
+  const value = Number(text);
+  if (value === 0) return 'Harga harus lebih dari Rp 0.';
+  if (value > PRICE_CEILING) return `Terlalu besar. Maksimal ${formatCurrency(PRICE_CEILING)}.`;
+  return null;
+}
 
 export default function FilterPage() {
   const kos = useKosStore((state) => state.kos);
-  const [maxPrice, setMaxPrice] = useState(MAX_PRICE);
-  const [type, setType] = useState<'all' | 'putra' | 'putri' | 'campur'>('all');
+  const [priceText, setPriceText] = useState(DEFAULT_PRICE);
+  const [type, setType] = useState<TypeOption>('all');
   const [maxDistance, setMaxDistance] = useState(3);
   const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
 
+  const error = priceError(priceText);
+  const maxPrice = error ? null : Number(priceText);
+
   const filtered = useMemo(() => {
-    return kos.filter((item) => {
-      const matchPrice = item.price <= maxPrice;
-      const matchType = type === 'all' ? true : item.type === type;
-      const matchDistance = item.distance_km <= maxDistance;
-      const matchFacilities =
-        selectedFacilities.length === 0
-          ? true
-          : selectedFacilities.every((facility) => item.facilities.includes(facility));
-      return matchPrice && matchType && matchDistance && matchFacilities;
-    });
+    if (maxPrice === null) return [];
+    return kos.filter(
+      (item) =>
+        item.price <= maxPrice &&
+        (type === 'all' || item.type === type) &&
+        item.distance_km <= maxDistance &&
+        selectedFacilities.every((facility) => item.facilities.includes(facility))
+    );
   }, [kos, maxPrice, type, maxDistance, selectedFacilities]);
 
-  const toggleFacility = (facility: string) => {
+  const toggleFacility = (facility: string) =>
     setSelectedFacilities((current) =>
-      current.includes(facility)
-        ? current.filter((item) => item !== facility)
-        : [...current, facility]
+      current.includes(facility) ? current.filter((entry) => entry !== facility) : [...current, facility]
     );
-  };
 
   const reset = () => {
-    setMaxPrice(MAX_PRICE);
+    setPriceText(DEFAULT_PRICE);
     setType('all');
     setMaxDistance(3);
     setSelectedFacilities([]);
   };
 
   const activeCount =
-    selectedFacilities.length + (type === 'all' ? 0 : 1) + (maxPrice < MAX_PRICE ? 1 : 0) + (maxDistance < 3 ? 1 : 0);
+    selectedFacilities.length + (type === 'all' ? 0 : 1) + (priceText !== DEFAULT_PRICE ? 1 : 0) + (maxDistance < 3 ? 1 : 0);
 
   return (
-    <>
-      <section className="page-head">
-        <Link href="/" className="back-link">
-          <IconBack /> Denah
-        </Link>
-        <h1 className="display-sm">Filter kamar</h1>
-        <p className="lede">
-          Atur harga, tipe, jarak, dan fasilitas; daftar menyusut tiap syarat.
-        </p>
-      </section>
+    <div className="sheet">
+      <h1 className="display-md">Filter kamar</h1>
+      <p className="lede">Atur harga, tipe, jarak, dan fasilitas; daftar menyusut tiap syarat.</p>
 
-      <div className="filter-layout paper">
+      <div className="filter-grid">
         <section className="controls" aria-label="Penyaring kamar">
           <div className="control">
-            <div className="control-head">
-              <span className="control-label">Harga maksimal</span>
-              <span className="control-value">{formatCurrency(maxPrice)}</span>
-            </div>
+            <label className="control-label" htmlFor="harga">
+              Harga maksimal per bulan (Rp)
+            </label>
             <input
-              className="range"
-              type="range"
-              aria-label="Harga maksimal per bulan"
-              min={MIN_PRICE}
-              max={MAX_PRICE}
-              step={50000}
-              value={maxPrice}
-              onChange={(event) => setMaxPrice(Number(event.target.value))}
+              id="harga"
+              className="field-input fig"
+              inputMode="numeric"
+              autoComplete="off"
+              value={priceText}
+              aria-invalid={error !== null}
+              aria-describedby="harga-pesan"
+              onChange={(event) => setPriceText(event.target.value)}
             />
-            <div className="scale" aria-hidden="true">
-              <span>{formatCurrency(MIN_PRICE)}</span>
-              <span>{formatCurrency(MAX_PRICE)}</span>
-            </div>
+            <p id="harga-pesan" className="field-msg" data-state={error ? 'error' : 'ok'}>
+              {error ?? `Menampilkan kamar sampai ${formatCurrency(maxPrice ?? 0)}.`}
+            </p>
           </div>
 
           <div className="control">
-            <div className="control-head">
-              <span className="control-label">Tipe kamar</span>
-            </div>
-            <div className="seg">
+            <span className="control-label" id="tipe-label">
+              Tipe kamar
+            </span>
+            <div className="seg" role="group" aria-labelledby="tipe-label">
               {typeOptions.map((option) => (
                 <button
                   type="button"
                   key={option}
                   className="seg-btn"
-                  data-active={type === option}
                   aria-pressed={type === option}
                   onClick={() => setType(option)}
                 >
@@ -104,42 +104,34 @@ export default function FilterPage() {
           </div>
 
           <div className="control">
-            <div className="control-head">
-              <span className="control-label">Jarak maksimal</span>
-              <span className="control-value">{maxDistance.toFixed(1).replace('.', ',')} km</span>
-            </div>
+            <label className="control-label" htmlFor="jarak">
+              Jarak maksimal ke stasiun: <span className="fig">{formatDistance(maxDistance)}</span>
+            </label>
             <input
+              id="jarak"
               className="range"
               type="range"
-              aria-label="Jarak maksimal dari stasiun terdekat"
               min={0.5}
               max={5}
               step={0.1}
               value={maxDistance}
               onChange={(event) => setMaxDistance(Number(event.target.value))}
             />
-            <div className="scale" aria-hidden="true">
-              <span>0,5 km</span>
-              <span>5,0 km</span>
-            </div>
           </div>
 
           <div className="control">
-            <div className="control-head">
-              <span className="control-label">Fasilitas wajib</span>
-              <span className="control-value">{selectedFacilities.length} dipilih</span>
-            </div>
+            <span className="control-label">
+              Fasilitas wajib: <span className="fig">{selectedFacilities.length}</span> dipilih
+            </span>
             <div className="checks">
               {facilitiesCatalog.map((facility) => (
                 <button
                   type="button"
                   key={facility}
                   className="check"
-                  data-active={selectedFacilities.includes(facility)}
                   aria-pressed={selectedFacilities.includes(facility)}
                   onClick={() => toggleFacility(facility)}
                 >
-                  <span className="box" aria-hidden="true" />
                   {facility}
                 </button>
               ))}
@@ -147,30 +139,34 @@ export default function FilterPage() {
           </div>
 
           <div className="control-foot">
-            <span>
-              {activeCount === 0 ? 'Belum ada syarat' : `${activeCount} syarat aktif`}
-            </span>
-            <button type="button" className="text-btn" onClick={reset} disabled={activeCount === 0}>
+            <span>{activeCount === 0 ? 'Belum ada syarat' : `${activeCount} syarat aktif`}</span>
+            <button type="button" className="btn btn-line" onClick={reset} disabled={activeCount === 0}>
               Atur ulang
             </button>
           </div>
+          {activeCount === 0 ? <p className="field-msg">Atur ulang aktif setelah ada syarat yang diubah.</p> : null}
         </section>
 
         <section className="results" aria-live="polite">
           <div className="results-head">
-            <h2 className="section-head">
-              <span className="count-figure">{String(filtered.length).padStart(2, '0')}</span> kamar
-              cocok
+            <h2 className="h-mid">
+              <span className="fig">{String(filtered.length).padStart(2, '0')}</span> kamar cocok
             </h2>
-            <span>dari {kos.length} pintu</span>
+            <span className="muted">
+              dari <span className="fig">{kos.length}</span> kamar
+            </span>
           </div>
 
-          {filtered.length === 0 ? (
+          {error ? (
             <div className="empty">
-              <p className="empty-title">Tidak ada kamar</p>
+              <p className="h-mid">Harga belum valid</p>
+              <p className="body-copy">{error} Daftar muncul lagi setelah harganya benar.</p>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="empty">
+              <p className="h-mid">Tidak ada kamar</p>
               <p className="body-copy">
-                Tidak ada kamar yang lolos semua syarat ini. Longgarkan harga atau kurangi fasilitas
-                wajib, lalu lihat lagi.
+                Tidak ada kamar yang lolos semua syarat ini. Naikkan harga atau kurangi fasilitas wajib.
               </p>
               <button type="button" className="btn btn-line" onClick={reset}>
                 Atur ulang syarat
@@ -178,31 +174,26 @@ export default function FilterPage() {
             </div>
           ) : (
             <ol className="index">
-              {filtered.map((item) => {
-                const number = String(kos.indexOf(item) + 1).padStart(2, '0');
-                return (
-                  <li key={item.id}>
-                    <Link className="index-row" href={`/detail/${item.id}`}>
-                      <span className="index-no">{number}</span>
-                      <span className="index-main">
-                        <span className="index-name">{item.name}</span>
-                        <span className="index-meta">
-                          {kosTypeLabel[item.type]} · {formatDistance(item.distance_km)} ·{' '}
-                          {item.rating.toFixed(1).replace('.', ',')}
-                        </span>
+              {filtered.map((item) => (
+                <li key={item.id}>
+                  <Link className="index-row" href={`/detail/${item.id}`}>
+                    <span className="index-no fig">{roomNumber(kos.indexOf(item))}</span>
+                    <span className="index-main">
+                      <span className="index-name">{item.name}</span>
+                      <span className="index-meta">
+                        {kosTypeLabel[item.type]} · <span className="fig">{formatDistance(item.distance_km)}</span> ·{' '}
+                        <span className="fig">{formatRating(item.rating)}</span>
                       </span>
-                      <span className="index-rent">{formatCurrency(item.price)}</span>
-                      <span className="index-go" aria-hidden="true">
-                        <IconArrow />
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
+                    </span>
+                    <span className="index-rent fig">{formatCurrency(item.price)}</span>
+                    <IconArrow className="index-go" />
+                  </Link>
+                </li>
+              ))}
             </ol>
           )}
         </section>
       </div>
-    </>
+    </div>
   );
 }

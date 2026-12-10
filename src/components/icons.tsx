@@ -82,13 +82,11 @@ export function IconChat({ className }: IconProps) {
   );
 }
 
-export function DoorSwing({ open, side }: { open: boolean; side: 'l' | 'r' }) {
+export function DoorSwing({ open }: { open: boolean }) {
   return (
-    <span className="swing" data-side={side} aria-hidden="true">
-      <svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true" focusable="false">
-        <path className="swing-arc" d="M52 0A52 52 0 0 0 0 52" />
-        <line className="swing-leaf" data-open={open} x1="52" y1="52" x2="52" y2="0" />
-      </svg>
-    </span>
+    <svg className="swing" viewBox="0 0 52 52" width="40" height="40" aria-hidden="true" focusable="false">
+      <path className="swing-arc" d="M52 0A52 52 0 0 0 0 52" />
+      <line className="swing-leaf" data-open={open} x1="52" y1="52" x2="0" y2="52" />
+    </svg>
   );
 }

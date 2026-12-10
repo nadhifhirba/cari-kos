@@ -1,37 +1,23 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Red_Hat_Display, Red_Hat_Text, Red_Hat_Mono } from 'next/font/google';
-import SiteHeader from '@/components/site-header';
+import '@fontsource/red-hat-display/500.css';
+import '@fontsource/red-hat-display/700.css';
+import '@fontsource/red-hat-display/900.css';
+import '@fontsource/red-hat-text/400.css';
+import '@fontsource/red-hat-text/500.css';
+import '@fontsource/red-hat-text/700.css';
+import '@fontsource/red-hat-mono/400.css';
+import '@fontsource/red-hat-mono/500.css';
+import Chrome from '@/components/chrome';
 import './globals.css';
-
-const display = Red_Hat_Display({
-  subsets: ['latin'],
-  weight: ['500', '700', '900'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
-const text = Red_Hat_Text({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-text',
-  display: 'swap',
-});
-
-const mono = Red_Hat_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'Lorong · cari kos lewat denah lorongnya',
   description:
-    'Lorong menggambar daftar kos sebagai denah satu lorong: tiap pintu membawa sewa bulanan, jarak, fasilitas, dan kontak pemilik.',
+    'Lorong menggambar daftar kos sebagai denah satu lorong: tiap kamar membawa sewa bulanan, jarak, fasilitas, dan kontak pemilik.',
   openGraph: {
     title: 'Lorong',
-    description: 'Sepuluh pintu, satu lorong. Buka pintu yang cocok.',
+    description: 'Sepuluh kamar, satu lorong. Buka kamar yang cocok.',
   },
 };
 
@@ -43,19 +29,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${display.variable} ${text.variable} ${mono.variable}`}>
+    <html lang="id">
       <body>
         <a className="skip-link" href="#main">
           Lewati ke denah
         </a>
-        <SiteHeader />
-        <main id="main" tabIndex={-1} className="shell">
-          {children}
-        </main>
-        <footer className="site-foot">
-          <span>Lorong · daftar kos Jakarta, diperbarui 9 Des 2026</span>
-          <span>Harga dan kontak adalah data contoh</span>
-        </footer>
+        <Chrome>{children}</Chrome>
       </body>
     </html>
   );
