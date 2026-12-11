@@ -39,12 +39,12 @@ export default function SavedPage() {
   return (
     <div className="sheet">
       <h1 className="display-md">Simpanan</h1>
-      <p className="lede">Kamar yang kamu tandai, tersusun supaya mudah dibandingkan.</p>
+      <p className="lede">Kos yang kamu tandai, tersusun supaya mudah dibandingkan.</p>
 
       <section aria-live="polite">
         <div className="results-head">
           <h2 className="h-mid">
-            <span className="num">{savedKos.length}</span> kamar
+            <span className="num">{savedKos.length}</span> kos
           </h2>
           {savedKos.length > 0 && !confirming ? (
             <button type="button" className="btn btn-danger" onClick={() => setConfirming(true)}>
@@ -54,7 +54,7 @@ export default function SavedPage() {
           {confirming ? (
             <div className="confirm" role="alertdialog" aria-label="Konfirmasi kosongkan simpanan">
               <span>
-                Hapus <span className="num">{savedKos.length}</span> kamar dari simpanan?
+                Hapus <span className="num">{savedKos.length}</span> kos dari simpanan?
               </span>
               <button type="button" className="btn btn-danger-fill" onClick={clearAll}>
                 Ya, hapus semua
@@ -77,9 +77,9 @@ export default function SavedPage() {
 
         {savedKos.length === 0 ? (
           <div className="empty">
-            <p className="h-mid">Belum ada kamar yang ditandai</p>
+            <p className="h-mid">Belum ada kos yang ditandai</p>
             <p className="body-copy">
-              Dari denah, pilih satu kamar lalu tekan Simpan. Kamarnya muncul di sini supaya mudah dibandingkan
+              Dari denah, pilih satu pintu lalu tekan Simpan. Kosnya muncul di sini supaya mudah dibandingkan
               sebelum menghubungi pemilik.
             </p>
             <Link href="/" className="btn btn-fill">
@@ -123,7 +123,7 @@ export default function SavedPage() {
         </p>
         <div className="actions">
           <Link className="btn btn-line" href="/filter">
-            Filter kamar
+            Filter kos
           </Link>
         </div>
       </section>

@@ -67,12 +67,18 @@ export default function FilterPage() {
 
   return (
     <div className="sheet">
-      <h1 className="display-md">Filter kamar</h1>
+      <h1 className="display-md">Filter kos</h1>
       <p className="lede">Atur harga, tipe, jarak, dan fasilitas; daftar menyusut tiap syarat.</p>
 
       <p className="count-sticky" aria-live="polite">
         <span>
-          <span className="num">{error ? 0 : filtered.length}</span> dari <span className="num">{kos.length}</span> kamar cocok
+          {error ? (
+            'Harga belum valid'
+          ) : (
+            <>
+              <span className="num">{filtered.length}</span> dari <span className="num">{kos.length}</span> kos cocok
+            </>
+          )}
         </span>
         <a href="#hasil" className="btn-text-link">
           Lihat hasil
@@ -80,7 +86,7 @@ export default function FilterPage() {
       </p>
 
       <div className="filter-grid">
-        <section className="controls" aria-label="Penyaring kamar">
+        <section className="controls" aria-label="Penyaring kos">
           <div className="control">
             <label className="control-label" htmlFor="harga">
               Harga maksimal per bulan
@@ -97,12 +103,12 @@ export default function FilterPage() {
                 value={priceText}
                 aria-invalid={error !== null}
                 aria-describedby="harga-pesan"
-                onChange={(event) => setPriceText(event.target.value)}
+                onChange={(event) => setPriceText(event.target.value.replace(/[^\d.]/g, ''))}
                 onBlur={formatOnBlur}
               />
             </div>
             <p id="harga-pesan" className="field-msg" data-state={error ? 'error' : 'ok'}>
-              {error ?? `Menampilkan kamar sampai ${formatCurrency(maxPrice ?? 0)}.`}
+              {error ?? `Menampilkan kos sampai ${formatCurrency(maxPrice ?? 0)}.`}
             </p>
           </div>
 
@@ -177,12 +183,18 @@ export default function FilterPage() {
 
         <section className="results" id="hasil" aria-live="polite">
           <div className="results-head">
-            <h2 className="h-mid">
-              <span className="num">{String(filtered.length).padStart(2, '0')}</span> kamar cocok
-            </h2>
-            <span className="muted">
-              dari <span className="num">{kos.length}</span> kamar
-            </span>
+            {error ? (
+              <h2 className="h-mid">Hasil menunggu harga yang valid</h2>
+            ) : (
+              <>
+                <h2 className="h-mid">
+                  <span className="num">{filtered.length}</span> kos cocok
+                </h2>
+                <span className="muted">
+                  dari <span className="num">{kos.length}</span> kos
+                </span>
+              </>
+            )}
           </div>
 
           {error ? (
@@ -192,9 +204,9 @@ export default function FilterPage() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="empty">
-              <p className="h-mid">Tidak ada kamar</p>
+              <p className="h-mid">Tidak ada kos</p>
               <p className="body-copy">
-                Tidak ada kamar yang lolos semua syarat ini. Naikkan harga atau kurangi fasilitas wajib.
+                Tidak ada kos yang lolos semua syarat ini. Naikkan harga atau kurangi fasilitas wajib.
               </p>
               <button type="button" className="btn btn-line" onClick={reset}>
                 Atur ulang syarat

@@ -55,7 +55,7 @@ main { outline: none; }
   justify-content: space-between;
   gap: 16px;
 }
-.strip[data-home='false'] { padding-inline: max(var(--pad), calc((100vw - var(--page)) / 2)); }
+.strip { padding-inline: max(var(--pad), calc((100vw - var(--page)) / 2)); }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-display); font-weight: 900; font-size: 24px; letter-spacing: -0.01em; }
 .wordmark svg { fill: none; stroke: currentColor; stroke-width: 2; }
 .dock { display: flex; gap: 4px; }
@@ -104,7 +104,7 @@ main { outline: none; }
 .block .tag { background: var(--plaster-lo); }
 
 /* home field */
-.field { background: var(--field); color: var(--plaster); padding: 0 var(--pad) 28px; }
+.field { background: var(--field); color: var(--plaster); padding: 0 max(var(--pad), calc((100vw - var(--page)) / 2)) 28px; }
 .plan {
   display: grid;
   grid-template-columns: 1fr;
@@ -136,11 +136,11 @@ main { outline: none; }
 }
 .door:hover { background: var(--plaster-hi); }
 .door[data-selected='true'] { background: var(--ink); color: var(--plaster); }
-.door-no { font-size: 14px; }
+.door-no { font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.door-heart { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; flex: none; }
 .door-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; line-height: 1.2; min-height: 2.4em; max-width: 16ch; }
 .door-meta { font-size: 14px; }
 .door-rent { font-size: 18px; }
-.door[data-saved='true'] .door-no { text-decoration: underline; text-underline-offset: 3px; }
 .swing { position: absolute; right: 0; width: 40px; height: 40px; overflow: visible; }
 .door[data-row='top'] .swing { bottom: -2px; }
 .door[data-row='bottom'] .swing { top: -2px; transform: scaleY(-1); }
@@ -168,6 +168,8 @@ main { outline: none; }
 .slip .btn-fill { background: var(--plaster); color: var(--ink); border-color: var(--plaster); }
 .slip .btn-fill:hover { background: var(--plaster-hi); }
 .slip .btn-line:hover { background: var(--plaster); color: var(--ink); }
+.btn-save[aria-pressed='true'] { border-color: transparent; text-decoration: underline; text-underline-offset: 4px; padding-inline: 8px; }
+.btn-save[aria-pressed='true']:hover:not(:disabled) { background: transparent; color: inherit; text-decoration-thickness: 2px; }
 
 /* roster */
 .roster { padding: 48px var(--pad) 48px; max-width: calc(var(--page) + 2 * var(--pad)); margin: 0 auto; }
@@ -221,6 +223,8 @@ main { outline: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .block { display: grid; gap: 12px; padding-top: 20px; border-top: 2px solid var(--ink); }
 
+.sheet:has(> .contact-bar) > .block:last-of-type { padding-bottom: 88px; }
+html:has(.contact-bar) { scroll-padding-bottom: 96px; }
 .contact-bar {
   position: sticky; bottom: 0; z-index: 20;
   display: flex; gap: 12px; flex-wrap: wrap;
@@ -272,25 +276,26 @@ main { outline: none; }
   .dock a:hover { background: var(--ink-hover); }
   .dock a[aria-current='page'] { background: var(--field); border-top-color: var(--plaster); }
   .plan {
-    grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
-    grid-template-areas: 'title title title' 'top hall bottom';
-    grid-template-rows: auto auto;
+    grid-template-columns: 14px minmax(0, 1fr);
+    grid-template-areas: 'title title' 'hall top' 'hall bottom';
+    grid-template-rows: auto auto auto;
     padding-top: 8px;
   }
   .hall-copy { grid-area: title; border: 0; padding: 4px 0 14px; }
   .hall-copy { grid-row: 1; }
   .title { font-size: 64px; }
   .stat { font-size: 16px; }
-  .plan::before { content: ''; grid-area: hall; border-inline: 2px solid var(--field-deep); }
+  .plan::before { content: ''; grid-area: hall; border-right: 2px solid var(--field-deep); margin-right: 2px; }
   .doors { grid-template-columns: 1fr; }
   .doors-top { grid-area: top; }
   .doors-bottom { grid-area: bottom; }
-  .door { min-height: 96px; margin: -1px 0; padding: 8px 10px; gap: 2px; display: grid; grid-template-columns: 1fr; align-content: start; }
+  .door { min-height: 96px; margin: -1px 0; padding: 8px 48px 8px 10px; gap: 2px; display: grid; grid-template-columns: 1fr; align-content: start; }
   .door-name { min-height: 0; font-size: 15px; max-width: none; overflow-wrap: anywhere; }
   .door-meta { font-size: 14px; }
   .door-rent { font-size: 15px; }
   .door-no { font-size: 14px; }
-  .swing { display: none; }
+  .door[data-row='top'] .swing,
+  .door[data-row='bottom'] .swing { top: auto; bottom: -2px; transform: none; width: 36px; height: 36px; }
   .slip { padding: 16px; gap: 6px; }
   .slip-name { font-size: 24px; margin: 2px 0; }
   .slip-meta, .slip .tags { display: none; }

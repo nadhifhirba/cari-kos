@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type KosType = 'putra' | 'putri' | 'campur';
 
@@ -180,7 +181,9 @@ type Store = {
   clearSaved: () => void;
 };
 
-export const useKosStore = create<Store>((set) => ({
+export const useKosStore = create<Store>()(
+  persist(
+    (set) => ({
   kos: kosSeed,
   saved: [],
   toggleSaved: (id) =>
@@ -197,7 +200,27 @@ export const useKosStore = create<Store>((set) => ({
       kos: state.kos.map((item) => ({ ...item, saved: false })),
       saved: []
     }))
-}));
+    }),
+    {
+      name: 'lorong-simpanan',
+      version: 1,
+      storage: createJSONStorage(() => window.localStorage),
+      partialize: (state) => ({ saved: state.saved }),
+      merge: (persisted, current) => {
+        const stored = (persisted as { saved?: unknown })?.saved;
+        const saved = Array.isArray(stored)
+          ? stored.filter((id): id is string => typeof id === 'string' && current.kos.some((item) => item.id === id))
+          : current.saved;
+        return {
+          ...current,
+          saved,
+          kos: current.kos.map((item) => ({ ...item, saved: saved.includes(item.id) }))
+        };
+      },
+      skipHydration: true
+    }
+  )
+);
 
 export const kosTypeLabel: Record<KosType, string> = {
   putra: 'Putra',

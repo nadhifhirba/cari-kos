@@ -50,17 +50,17 @@ export default function HomePage() {
               <span className="num">{kosList.length}</span> pintu kos, sewa {formatCurrency(cheapest)} sampai {formatCurrency(priciest)}{' '}
               per bulan.
             </p>
-            <p className="stat-hint">Ketuk pintu untuk membuka kamarnya.</p>
+            <p className="stat-hint">Ketuk pintu untuk membuka kosnya.</p>
           </div>
           <div className="doors doors-top">{renderDoors(0, 5, 'top')}</div>
           <div className="doors doors-bottom">{renderDoors(5, 10, 'bottom')}</div>
         </section>
 
-        <aside className="slip" aria-label="Kamar yang sedang dibuka" aria-live="polite">
+        <aside className="slip" aria-label="Kos yang sedang dibuka" aria-live="polite">
           <img className="slip-photo" src={roomPhoto(activeIndex)} alt="" width={160} height={120} />
           <div className="slip-main">
             <p className="slip-key">
-              Kamar {roomNumber(activeIndex)} · {kosTypeLabel[active.type]} · <IconStar />{' '}
+              Kos {roomNumber(activeIndex)} · {kosTypeLabel[active.type]} · <IconStar />{' '}
               <span className="num">{formatRating(active.rating)}</span>
             </p>
             <h2 className="slip-name">{active.name}</h2>
@@ -89,7 +89,7 @@ export default function HomePage() {
               </Link>
               <button
                 type="button"
-                className="btn btn-line"
+                className="btn btn-line btn-save"
                 aria-pressed={isSaved}
                 onClick={() => toggleSaved(active.id)}
               >
@@ -111,9 +111,9 @@ export default function HomePage() {
         </a>
       </div>
 
-      <section className="roster" aria-label="Daftar kamar">
+      <section className="roster" aria-label="Daftar kos">
         <div className="roster-head">
-          <h2 className="h-mid">Semua kamar</h2>
+          <h2 className="h-mid">Semua kos</h2>
           <div className="seg" role="group" aria-label="Urutkan daftar">
             {(['harga', 'jarak'] as const).map((option) => (
               <button
@@ -169,12 +169,12 @@ function Door({ item, index, row, selected, saved, onPick }: DoorProps) {
       data-selected={selected}
       data-saved={saved}
       aria-pressed={selected}
-      aria-label={`Kamar ${roomNumber(index)}, ${item.name}, ${kosTypeLabel[item.type]}, ${formatDistance(item.distance_km)}, ${formatCurrency(item.price)} per bulan${saved ? ', tersimpan' : ''}`}
+      aria-label={`Kos ${roomNumber(index)}, ${item.name}, ${kosTypeLabel[item.type]}, ${formatDistance(item.distance_km)}, ${formatCurrency(item.price)} per bulan${saved ? ', tersimpan' : ''}`}
       onClick={() => onPick(item.id)}
     >
       <span className="door-no fig">
-        {roomNumber(index)}
-        {saved ? ' · simpan' : ''}
+        Kos {roomNumber(index)}
+        {saved ? <IconHeart filled className="door-heart" /> : null}
       </span>
       <span className="door-name">{item.name}</span>
       <span className="door-meta">

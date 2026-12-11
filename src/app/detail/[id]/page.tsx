@@ -19,8 +19,8 @@ export default function DetailPage() {
   if (!item) {
     return (
       <div className="sheet">
-        <h1 className="display-md">Kamar tidak ada</h1>
-        <p className="lede">Kamar ini tidak ada di Lorong. Buka denah untuk kamar lain.</p>
+        <h1 className="display-md">Kos tidak ada</h1>
+        <p className="lede">Kos ini tidak ada di Lorong. Buka denah untuk kos lain.</p>
         <Link href="/" className="btn btn-fill">
           Buka denah <IconArrow />
         </Link>
@@ -37,7 +37,7 @@ export default function DetailPage() {
         <button type="button" className="btn btn-text" onClick={() => router.back()}>
           <IconBack /> Kembali
         </button>
-        <button type="button" className="btn btn-line" aria-pressed={saved} onClick={() => toggleSaved(item.id)}>
+        <button type="button" className="btn btn-line btn-save" aria-pressed={saved} onClick={() => toggleSaved(item.id)}>
           <IconHeart filled={saved} />
           {saved ? 'Tersimpan' : 'Simpan'}
         </button>
@@ -45,7 +45,7 @@ export default function DetailPage() {
 
       <section className="detail-head">
         <p className="h-mid">
-          Kamar <span className="num">{number}</span> · {kosTypeLabel[item.type]}
+          Kos <span className="num">{number}</span> · {kosTypeLabel[item.type]}
         </p>
         <h1 className="display-detail">{item.name}</h1>
         <p className="lede">
@@ -62,7 +62,7 @@ export default function DetailPage() {
         </figure>
         <figure className="figure">
           <RoomDrawing kode={item.id} label={`Denah ${item.name}`} />
-          <figcaption>Denah kamar {number}. Ukuran perkiraan, cek langsung saat survei.</figcaption>
+          <figcaption>Denah kamar di kos {number}. Ukuran perkiraan, cek langsung saat survei.</figcaption>
         </figure>
         </div>
 
