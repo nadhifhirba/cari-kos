@@ -12,10 +12,20 @@ function seedNumber(seed: string, salt: number) {
 
 const metres = (value: number) => (value / 56).toFixed(1).replace('.', ',');
 
-export default function RoomDrawing({ kode, variant = 0, label }: RoomDrawingProps) {
+function roomPx(kode: string, variant: number) {
   const base = seedNumber(kode, variant * 17);
-  const width = 200 + (base % 5) * 14;
-  const depth = 150 + (base % 4) * 12;
+  return { base, width: 200 + (base % 5) * 14, depth: 150 + (base % 4) * 12 };
+}
+
+export function roomSize(kode: string, variant = 0) {
+  const { width, depth } = roomPx(kode, variant);
+  const w = Math.round((width / 56) * 10) / 10;
+  const d = Math.round((depth / 56) * 10) / 10;
+  return { w, d, area: Math.round(w * d * 10) / 10 };
+}
+
+export default function RoomDrawing({ kode, variant = 0, label }: RoomDrawingProps) {
+  const { base, width, depth } = roomPx(kode, variant);
   const x0 = 56;
   const y0 = 44;
   const doorWidth = 34;

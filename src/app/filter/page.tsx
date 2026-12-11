@@ -1,24 +1,25 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { IconArrow } from '@/components/icons';
-import { facilitiesCatalog, kosTypeLabel, useKosStore } from '@/lib/store';
-import { formatCurrency, formatDistance, formatRating, roomNumber } from '@/lib/format';
+import {
+  DEFAULT_DISTANCE,
+  DEFAULT_PRICE,
+  facilitiesCatalog,
+  kosTypeLabel,
+  type TypeOption,
+  useFilterStore,
+  useKosStore
+} from '@/lib/store';
+import { formatCurrency, formatDistance, formatRating, groupDigits, readDigits, roomNumber } from '@/lib/format';
 
-type TypeOption = 'all' | 'putra' | 'putri' | 'campur';
 const typeOptions: TypeOption[] = ['all', 'putra', 'putri', 'campur'];
-const DEFAULT_PRICE = 3500000;
 const PRICE_CEILING = 20000000;
 
-const group = (value: number) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value);
-
-function priceError(raw: string): string | null {
-  const text = raw.trim();
-  if (text === '') return 'Isi harga maksimal dulu.';
-  if (text.startsWith('-')) return 'Harga tidak boleh negatif.';
-  if (!/^\d+$/.test(text.replace(/\./g, ''))) return 'Tulis angka saja, tanpa koma atau huruf.';
-  const value = Number(text.replace(/\./g, ''));
+function priceError(text: string): string | null {
+  if (text.trim() === '') return 'Isi harga maksimal dulu.';
+  const value = readDigits(text);
   if (value === 0) return 'Harga harus lebih dari Rp 0.';
   if (value > PRICE_CEILING) return `Terlalu besar. Maksimal ${formatCurrency(PRICE_CEILING)}.`;
   return null;
@@ -26,13 +27,16 @@ function priceError(raw: string): string | null {
 
 export default function FilterPage() {
   const kos = useKosStore((state) => state.kos);
-  const [priceText, setPriceText] = useState(group(DEFAULT_PRICE));
-  const [type, setType] = useState<TypeOption>('all');
-  const [maxDistance, setMaxDistance] = useState(3);
-  const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
+  const priceText = useFilterStore((state) => state.priceText);
+  const type = useFilterStore((state) => state.type);
+  const maxDistance = useFilterStore((state) => state.maxDistance);
+  const selectedFacilities = useFilterStore((state) => state.facilities);
+  const setFilter = useFilterStore((state) => state.set);
+  const reset = useFilterStore((state) => state.reset);
+  const freshFocus = useRef(false);
 
   const error = priceError(priceText);
-  const maxPrice = error ? null : Number(priceText.replace(/\./g, ''));
+  const maxPrice = error ? null : readDigits(priceText);
 
   const filtered = useMemo(() => {
     if (maxPrice === null) return [];
@@ -46,24 +50,18 @@ export default function FilterPage() {
   }, [kos, maxPrice, type, maxDistance, selectedFacilities]);
 
   const toggleFacility = (facility: string) =>
-    setSelectedFacilities((current) =>
-      current.includes(facility) ? current.filter((entry) => entry !== facility) : [...current, facility]
-    );
-
-  const reset = () => {
-    setPriceText(group(DEFAULT_PRICE));
-    setType('all');
-    setMaxDistance(3);
-    setSelectedFacilities([]);
-  };
-
-  const formatOnBlur = () => {
-    if (priceError(priceText) === null) setPriceText(group(Number(priceText.replace(/\./g, ''))));
-  };
+    setFilter({
+      facilities: selectedFacilities.includes(facility)
+        ? selectedFacilities.filter((entry) => entry !== facility)
+        : [...selectedFacilities, facility]
+    });
 
   const priceChanged = maxPrice !== DEFAULT_PRICE;
   const activeCount =
-    selectedFacilities.length + (type === 'all' ? 0 : 1) + (priceChanged ? 1 : 0) + (maxDistance < 3 ? 1 : 0);
+    selectedFacilities.length +
+    (type === 'all' ? 0 : 1) +
+    (priceChanged ? 1 : 0) +
+    (maxDistance !== DEFAULT_DISTANCE ? 1 : 0);
 
   return (
     <div className="sheet">
@@ -72,16 +70,11 @@ export default function FilterPage() {
 
       <p className="count-sticky" aria-live="polite">
         <span>
-          {error ? (
-            'Harga belum valid'
-          ) : (
-            <>
-              <span className="num">{filtered.length}</span> dari <span className="num">{kos.length}</span> kos cocok
-            </>
-          )}
+          <span className="num">{error ? '–' : filtered.length}</span> dari <span className="num">{kos.length}</span> kos
+          cocok
         </span>
-        <a href="#hasil" className="btn-text-link">
-          Lihat hasil
+        <a href={error ? '#harga' : '#hasil'} className="btn-text-link">
+          {error ? 'Perbaiki harga' : 'Lihat hasil'}
         </a>
       </p>
 
@@ -103,8 +96,18 @@ export default function FilterPage() {
                 value={priceText}
                 aria-invalid={error !== null}
                 aria-describedby="harga-pesan"
-                onChange={(event) => setPriceText(event.target.value.replace(/[^\d.]/g, ''))}
-                onBlur={formatOnBlur}
+                onFocus={(event) => {
+                  freshFocus.current = true;
+                  event.currentTarget.select();
+                }}
+                onMouseUp={(event) => {
+                  if (freshFocus.current) event.preventDefault();
+                  freshFocus.current = false;
+                }}
+                onChange={(event) => {
+                  freshFocus.current = false;
+                  setFilter({ priceText: groupDigits(event.target.value) });
+                }}
               />
             </div>
             <p id="harga-pesan" className="field-msg" data-state={error ? 'error' : 'ok'}>
@@ -123,7 +126,7 @@ export default function FilterPage() {
                   key={option}
                   className="seg-btn"
                   aria-pressed={type === option}
-                  onClick={() => setType(option)}
+                  onClick={() => setFilter({ type: option })}
                 >
                   {option === 'all' ? 'Semua' : kosTypeLabel[option]}
                 </button>
@@ -143,7 +146,7 @@ export default function FilterPage() {
               max={5}
               step={0.1}
               value={maxDistance}
-              onChange={(event) => setMaxDistance(Number(event.target.value))}
+              onChange={(event) => setFilter({ maxDistance: Number(event.target.value) })}
             />
           </div>
 
@@ -184,7 +187,7 @@ export default function FilterPage() {
         <section className="results" id="hasil" aria-live="polite">
           <div className="results-head">
             {error ? (
-              <h2 className="h-mid">Hasil menunggu harga yang valid</h2>
+              <h2 className="h-mid">Hasil</h2>
             ) : (
               <>
                 <h2 className="h-mid">
@@ -198,10 +201,7 @@ export default function FilterPage() {
           </div>
 
           {error ? (
-            <div className="empty">
-              <p className="h-mid">Harga belum valid</p>
-              <p className="body-copy">{error} Daftar muncul lagi setelah harganya benar.</p>
-            </div>
+            <p className="results-wait">Daftar kos muncul setelah harga maksimal diperbaiki.</p>
           ) : filtered.length === 0 ? (
             <div className="empty">
               <p className="h-mid">Tidak ada kos</p>

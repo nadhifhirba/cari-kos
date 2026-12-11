@@ -3,8 +3,20 @@
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { IconArrow, IconBack, IconChat, IconHeart, IconPhone, IconStar } from '@/components/icons';
-import RoomDrawing from '@/components/room-drawing';
-import { formatCurrency, formatDistance, formatRating, pricePerYear, roomNumber, roomPhoto, waLink } from '@/lib/format';
+import RoomDrawing, { roomSize } from '@/components/room-drawing';
+import {
+  fitOf,
+  fitWord,
+  formatCurrency,
+  formatDistance,
+  formatMetre,
+  formatRating,
+  pricePerYear,
+  rentShare,
+  roomNumber,
+  roomPhoto,
+  waLink
+} from '@/lib/format';
 import { kosTypeLabel, useKosStore } from '@/lib/store';
 
 export default function DetailPage() {
@@ -13,6 +25,7 @@ export default function DetailPage() {
   const kos = useKosStore((state) => state.kos);
   const savedIds = useKosStore((state) => state.saved);
   const toggleSaved = useKosStore((state) => state.toggleSaved);
+  const pay = useKosStore((state) => state.pay);
   const index = kos.findIndex((entry) => entry.id === params?.id);
   const item = index >= 0 ? kos[index] : undefined;
 
@@ -30,16 +43,22 @@ export default function DetailPage() {
 
   const number = roomNumber(index);
   const saved = savedIds.includes(item.id);
+  const size = roomSize(item.id);
+  const share = pay ? rentShare(item.price, pay) : null;
 
   return (
     <div className="sheet">
       <div className="bar">
-        <button type="button" className="btn btn-text" onClick={() => router.back()}>
+        <button
+          type="button"
+          className="btn btn-text"
+          onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
+        >
           <IconBack /> Kembali
         </button>
         <button type="button" className="btn btn-line btn-save" aria-pressed={saved} onClick={() => toggleSaved(item.id)}>
           <IconHeart filled={saved} />
-          {saved ? 'Tersimpan' : 'Simpan'}
+          {saved ? 'Hapus dari simpanan' : 'Simpan'}
         </button>
       </div>
 
@@ -76,6 +95,20 @@ export default function DetailPage() {
               <dt>Sewa per tahun</dt>
               <dd className="fig">{formatCurrency(pricePerYear(item.price))}</dd>
             </div>
+            <div className="spec-row">
+              <dt>Ukuran kamar</dt>
+              <dd className="fig">
+                {formatMetre(size.w)} × {formatMetre(size.d)} m
+              </dd>
+            </div>
+            {share !== null ? (
+              <div className="spec-row">
+                <dt>Bagian gajimu</dt>
+                <dd>
+                  <span className="fig">{share}%</span>, {fitWord[fitOf(share)]}
+                </dd>
+              </div>
+            ) : null}
             <div className="spec-row">
               <dt>Jarak ke stasiun</dt>
               <dd className="fig">{formatDistance(item.distance_km)}</dd>

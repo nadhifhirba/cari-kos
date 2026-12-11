@@ -114,7 +114,7 @@ export const kosSeed: Kos[] = [
   },
   {
     id: 'k7',
-    name: 'Kos Tebet Atas',
+    name: 'Kos Sunter Atas',
     address: 'Jl. Sunter Agung, Jakarta Utara',
     price: 1650000,
     type: 'campur',
@@ -177,8 +177,10 @@ export const kosSeed: Kos[] = [
 type Store = {
   kos: Kos[];
   saved: string[];
+  pay: number | null;
   toggleSaved: (id: string) => void;
   clearSaved: () => void;
+  setPay: (pay: number | null) => void;
 };
 
 export const useKosStore = create<Store>()(
@@ -186,6 +188,8 @@ export const useKosStore = create<Store>()(
     (set) => ({
   kos: kosSeed,
   saved: [],
+  pay: null,
+  setPay: (pay) => set({ pay }),
   toggleSaved: (id) =>
     set((state) => ({
       kos: state.kos.map((item) =>
@@ -205,15 +209,18 @@ export const useKosStore = create<Store>()(
       name: 'lorong-simpanan',
       version: 1,
       storage: createJSONStorage(() => window.localStorage),
-      partialize: (state) => ({ saved: state.saved }),
+      partialize: (state) => ({ saved: state.saved, pay: state.pay }),
       merge: (persisted, current) => {
         const stored = (persisted as { saved?: unknown })?.saved;
+        const storedPay = (persisted as { pay?: unknown })?.pay;
+        const pay = typeof storedPay === 'number' && Number.isFinite(storedPay) && storedPay > 0 ? storedPay : null;
         const saved = Array.isArray(stored)
           ? stored.filter((id): id is string => typeof id === 'string' && current.kos.some((item) => item.id === id))
           : current.saved;
         return {
           ...current,
           saved,
+          pay,
           kos: current.kos.map((item) => ({ ...item, saved: saved.includes(item.id) }))
         };
       },
@@ -240,3 +247,29 @@ export const facilitiesCatalog = [
   'Rooftop',
   'Kunci pintar'
 ];
+
+export type TypeOption = 'all' | KosType;
+export const DEFAULT_PRICE = 3500000;
+export const DEFAULT_DISTANCE = 3;
+
+type FilterStore = {
+  priceText: string;
+  type: TypeOption;
+  maxDistance: number;
+  facilities: string[];
+  set: (patch: Partial<Omit<FilterStore, 'set' | 'reset'>>) => void;
+  reset: () => void;
+};
+
+const filterDefaults = {
+  priceText: new Intl.NumberFormat('id-ID').format(DEFAULT_PRICE),
+  type: 'all' as TypeOption,
+  maxDistance: DEFAULT_DISTANCE,
+  facilities: [] as string[]
+};
+
+export const useFilterStore = create<FilterStore>()((set) => ({
+  ...filterDefaults,
+  set: (patch) => set(patch),
+  reset: () => set(filterDefaults)
+}));
