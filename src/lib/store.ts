@@ -23,9 +23,9 @@ const grad = (a: string, b: string) => `linear-gradient(145deg, ${a}, ${b})`;
 export const kosSeed: Kos[] = [
   {
     id: 'k1',
-    name: 'Kos Aurora Tebet',
+    name: 'Kos Bu Ratmi Tebet',
     address: 'Jl. Tebet Barat VIII, Jakarta Selatan',
-    price: 1850000,
+    price: 1825000,
     type: 'putri',
     facilities: ['AC', 'WiFi', 'Kamar mandi dalam', 'Laundry area', 'Dapur bersama'],
     photos: [grad('#ff7a18', '#1f1147'), grad('#ff9a3c', '#451a03')],
@@ -38,11 +38,11 @@ export const kosSeed: Kos[] = [
   },
   {
     id: 'k2',
-    name: 'Kos Mint Residence',
+    name: 'Kos Kemang Dalam',
     address: 'Jl. Kemang Selatan, Jakarta Selatan',
-    price: 3200000,
+    price: 3250000,
     type: 'campur',
-    facilities: ['AC', 'WiFi cepat', 'Smart lock', 'Parkir motor', 'Rooftop'],
+    facilities: ['AC', 'WiFi cepat', 'Kunci pintar', 'Parkir motor', 'Rooftop'],
     photos: [grad('#0f172a', '#22c55e'), grad('#111827', '#14b8a6')],
     videoUrl: 'https://example.com/mint',
     rating: 4.9,
@@ -53,11 +53,11 @@ export const kosSeed: Kos[] = [
   },
   {
     id: 'k3',
-    name: 'Kos Nusa Kuningan',
+    name: 'Kos Pak Darmo Kuningan',
     address: 'Jl. Kuningan Barat, Jakarta Selatan',
-    price: 2400000,
+    price: 2350000,
     type: 'putra',
-    facilities: ['AC', 'WiFi', 'Kamar mandi luar', 'CCTV', 'Security 24 jam'],
+    facilities: ['AC', 'WiFi', 'Kamar mandi luar', 'CCTV', 'Keamanan 24 jam'],
     photos: [grad('#fde68a', '#dc2626'), grad('#f97316', '#111827')],
     videoUrl: 'https://example.com/nusa',
     rating: 4.6,
@@ -68,9 +68,9 @@ export const kosSeed: Kos[] = [
   },
   {
     id: 'k4',
-    name: 'Kos Senja Cipete',
+    name: 'Kos Cipete Gang Mangga',
     address: 'Jl. Cipete Raya, Jakarta Selatan',
-    price: 1400000,
+    price: 1475000,
     type: 'putri',
     facilities: ['AC', 'WiFi', 'Kulkas bersama', 'Dapur', 'Balkon'],
     photos: [grad('#fb7185', '#7c2d12'), grad('#f59e0b', '#4c1d95')],
@@ -83,7 +83,7 @@ export const kosSeed: Kos[] = [
   },
   {
     id: 'k5',
-    name: 'Kos Orbit Setiabudi',
+    name: 'Kos Setiabudi Utara',
     address: 'Jl. Setiabudi Tengah, Jakarta Selatan',
     price: 3500000,
     type: 'campur',
@@ -113,7 +113,7 @@ export const kosSeed: Kos[] = [
   },
   {
     id: 'k7',
-    name: 'Kos Lantai Langit',
+    name: 'Kos Tebet Atas',
     address: 'Jl. Sunter Agung, Jakarta Utara',
     price: 1650000,
     type: 'campur',
@@ -143,7 +143,7 @@ export const kosSeed: Kos[] = [
   },
   {
     id: 'k9',
-    name: 'Kos Minimal Barat',
+    name: 'Kos Murah Jelambar',
     address: 'Jl. Grogol Barat, Jakarta Barat',
     price: 900000,
     type: 'putra',
@@ -158,11 +158,11 @@ export const kosSeed: Kos[] = [
   },
   {
     id: 'k10',
-    name: 'Kos Binar Cempaka Putih',
+    name: 'Kos Haji Salim Cempaka Putih',
     address: 'Jl. Cempaka Putih Raya, Jakarta Pusat',
-    price: 2750000,
+    price: 2685000,
     type: 'campur',
-    facilities: ['AC', 'WiFi', 'Smart TV', 'Kamar mandi dalam', 'Ruang tamu'],
+    facilities: ['AC', 'WiFi', 'TV pintar', 'Kamar mandi dalam', 'Ruang tamu'],
     photos: [grad('#facc15', '#7c2d12'), grad('#fb7185', '#312e81')],
     videoUrl: 'https://example.com/binar',
     rating: 4.85,
@@ -215,5 +215,5 @@ export const facilitiesCatalog = [
   'CCTV',
   'Laundry',
   'Rooftop',
-  'Smart lock'
+  'Kunci pintar'
 ];

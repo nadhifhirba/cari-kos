@@ -10,82 +10,138 @@ function seedNumber(seed: string, salt: number) {
   return total;
 }
 
+const metres = (value: number) => (value / 56).toFixed(1).replace('.', ',');
+
 export default function RoomDrawing({ kode, variant = 0, label }: RoomDrawingProps) {
   const base = seedNumber(kode, variant * 17);
   const width = 200 + (base % 5) * 14;
-  const depth = 120 + (base % 4) * 12;
-  const originX = 56;
-  const originY = 44;
+  const depth = 150 + (base % 4) * 12;
+  const x0 = 56;
+  const y0 = 44;
   const doorWidth = 34;
-  const windowStart = 30 + (base % 3) * 12;
-  const windowWidth = 54;
-  const metresX = (width / 56).toFixed(1).replace('.', ',');
-  const metresY = (depth / 56).toFixed(1).replace('.', ',');
+
+  const doorSide = base % 3;
+  const bedCorner = doorSide === 1 ? 1 : 0;
+  const bedAtTop = (base >> 3) % 2 === 0;
+  const bathSize = 64 + (base % 3) * 4;
+  const bathRight = doorSide === 1;
+
+  const bedW = 54 + (base % 3) * 6;
+  const bedH = 70 + (base % 4) * 4;
+  const bedX = bedCorner === 0 ? x0 + 10 : x0 + width - bedW - 10;
+  const bedY = bedAtTop ? y0 + 10 : y0 + depth - bedH - 10;
+
+  const bathX = bathRight ? x0 + width - bathSize : x0;
+  const bathY = bedAtTop ? y0 + depth - bathSize : y0;
+
+  let door: { line: number[]; arc: string; leaf: number[] };
+  if (doorSide === 0) {
+    const ax = x0 + width - doorWidth - 12;
+    const ay = y0 + depth;
+    door = {
+      line: [ax, ay, ax + doorWidth, ay],
+      arc: `M${ax} ${ay} A${doorWidth} ${doorWidth} 0 0 1 ${ax + doorWidth} ${ay - doorWidth}`,
+      leaf: [ax + doorWidth, ay, ax + doorWidth, ay - doorWidth],
+    };
+  } else if (doorSide === 1) {
+    const ax = x0 + 14;
+    const ay = y0 + depth;
+    door = {
+      line: [ax, ay, ax + doorWidth, ay],
+      arc: `M${ax + doorWidth} ${ay} A${doorWidth} ${doorWidth} 0 0 0 ${ax} ${ay - doorWidth}`,
+      leaf: [ax, ay, ax, ay - doorWidth],
+    };
+  } else {
+    const ax = x0 + width;
+    const ay = y0 + depth / 2 - doorWidth / 2;
+    door = {
+      line: [ax, ay, ax, ay + doorWidth],
+      arc: `M${ax} ${ay + doorWidth} A${doorWidth} ${doorWidth} 0 0 0 ${ax - doorWidth} ${ay}`,
+      leaf: [ax, ay, ax - doorWidth, ay],
+    };
+  }
+
+  const winLength = 54;
+  const bathAtTop = !bedAtTop;
+  const winOnTop = !bathAtTop;
+  const winStart = bedCorner === 0 ? bedW + 36 : 24;
+  const sideWindowRight = bathAtTop && !bathRight;
+  const sideWindowLength = 36;
 
   return (
-    <svg
-      className="room-dwg"
-      viewBox="0 0 360 240"
-      role="img"
-      aria-label={label ?? 'Denah kamar dengan ukuran'}
-    >
-      <g className="dwg-line">
-        <rect x={originX} y={originY} width={width} height={depth} />
-      </g>
+    <svg className="room-dwg" viewBox="0 0 360 240" role="img" aria-label={label ?? 'Denah kamar dengan ukuran'}>
+      <rect className="dwg-wall" x={x0} y={y0} width={width} height={depth} />
 
-      <g className="dwg-line">
-        <line x1={originX + windowStart} y1={originY} x2={originX + windowStart + windowWidth} y2={originY} />
-        <line
-          x1={originX + windowStart}
-          y1={originY + 6}
-          x2={originX + windowStart + windowWidth}
-          y2={originY + 6}
-          className="dwg-thin"
-        />
-      </g>
-
-      <g className="dwg-line">
-        <line x1={originX + width - doorWidth} y1={originY + depth} x2={originX + width} y2={originY + depth} />
-        <path
-          className="dwg-thin"
-          d={`M${originX + width - doorWidth} ${originY + depth} A${doorWidth} ${doorWidth} 0 0 1 ${originX + width} ${originY + depth - doorWidth}`}
-        />
-        <line
-          className="dwg-thin"
-          x1={originX + width}
-          y1={originY + depth}
-          x2={originX + width}
-          y2={originY + depth - doorWidth}
-        />
-      </g>
-
-      <g className="dwg-line">
-        <line x1={originX} y1={originY - 20} x2={originX + width} y2={originY - 20} className="dwg-thin" />
-        <line x1={originX} y1={originY - 25} x2={originX} y2={originY - 15} className="dwg-thin" />
-        <line x1={originX + width} y1={originY - 25} x2={originX + width} y2={originY - 15} className="dwg-thin" />
-        <text x={originX + width / 2} y={originY - 26} textAnchor="middle" className="dwg-text">
-          {metresX} m
+      <g className="dwg-furniture">
+        <rect x={bathX} y={bathY} width={bathSize} height={bathSize} />
+        <text x={bathX + bathSize / 2} y={bathY + bathSize / 2 + 4} textAnchor="middle" className="dwg-tag">
+          K. mandi
         </text>
       </g>
 
-      <g className="dwg-line">
-        <line x1={originX - 20} y1={originY} x2={originX - 20} y2={originY + depth} className="dwg-thin" />
-        <line x1={originX - 25} y1={originY} x2={originX - 15} y2={originY} className="dwg-thin" />
-        <line x1={originX - 25} y1={originY + depth} x2={originX - 15} y2={originY + depth} className="dwg-thin" />
-        <text
-          x={originX - 26}
-          y={originY + depth / 2}
-          textAnchor="middle"
-          className="dwg-text"
-          transform={`rotate(-90 ${originX - 26} ${originY + depth / 2})`}
-        >
-          {metresY} m
-        </text>
+      {winOnTop ? (
+        <g>
+          <line className="dwg-glass" x1={x0 + winStart} y1={y0} x2={x0 + winStart + winLength} y2={y0} />
+          <text x={x0 + winStart + winLength / 2} y={y0 + 18} textAnchor="middle" className="dwg-tag">
+            jendela
+          </text>
+        </g>
+      ) : (
+        <g>
+          <line
+            className="dwg-glass"
+            x1={sideWindowRight ? x0 + width : x0}
+            y1={y0 + 6}
+            x2={sideWindowRight ? x0 + width : x0}
+            y2={y0 + 6 + sideWindowLength}
+          />
+          <text
+            x={sideWindowRight ? x0 + width - 8 : x0 + 8}
+            y={y0 + 6 + sideWindowLength + 16}
+            textAnchor={sideWindowRight ? 'end' : 'start'}
+            className="dwg-tag"
+          >
+            jendela
+          </text>
+        </g>
+      )}
+
+      <g>
+        <line className="dwg-gap" x1={door.line[0]} y1={door.line[1]} x2={door.line[2]} y2={door.line[3]} />
+        <path className="dwg-door" d={door.arc} />
+        <line className="dwg-door" x1={door.leaf[0]} y1={door.leaf[1]} x2={door.leaf[2]} y2={door.leaf[3]} />
       </g>
 
       <g className="dwg-furniture">
-        <rect x={originX + 12} y={originY + depth - 54} width={54} height={42} className="dwg-thin" />
-        <line x1={originX + 12} y1={originY + depth - 34} x2={originX + 66} y2={originY + depth - 34} className="dwg-thin" />
+        <rect x={bedX} y={bedY} width={bedW} height={bedH} />
+        <rect x={bedX + 6} y={bedAtTop ? bedY + 6 : bedY + bedH - 22} width={bedW - 12} height={16} />
+        <text x={bedX + bedW / 2} y={bedAtTop ? bedY + bedH / 2 + 8 : bedY + bedH / 2 - 4} textAnchor="middle" className="dwg-tag">
+          kasur
+        </text>
+      </g>
+
+      <g className="dwg-dim">
+        <line x1={x0} y1={y0 - 20} x2={x0 + width} y2={y0 - 20} />
+        <line x1={x0} y1={y0 - 25} x2={x0} y2={y0 - 15} />
+        <line x1={x0 + width} y1={y0 - 25} x2={x0 + width} y2={y0 - 15} />
+        <text x={x0 + width / 2} y={y0 - 26} textAnchor="middle" className="dwg-text">
+          {metres(width)} m
+        </text>
+      </g>
+
+      <g className="dwg-dim">
+        <line x1={x0 - 20} y1={y0} x2={x0 - 20} y2={y0 + depth} />
+        <line x1={x0 - 25} y1={y0} x2={x0 - 15} y2={y0} />
+        <line x1={x0 - 25} y1={y0 + depth} x2={x0 - 15} y2={y0 + depth} />
+        <text
+          x={x0 - 26}
+          y={y0 + depth / 2}
+          textAnchor="middle"
+          className="dwg-text"
+          transform={`rotate(-90 ${x0 - 26} ${y0 + depth / 2})`}
+        >
+          {metres(depth)} m
+        </text>
       </g>
     </svg>
   );

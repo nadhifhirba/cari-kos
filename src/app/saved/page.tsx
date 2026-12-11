@@ -38,22 +38,24 @@ export default function SavedPage() {
 
   return (
     <div className="sheet">
-      <h1 className="display-md">Kamar tersimpan</h1>
+      <h1 className="display-md">Simpanan</h1>
       <p className="lede">Kamar yang kamu tandai, tersusun supaya mudah dibandingkan.</p>
 
       <section aria-live="polite">
         <div className="results-head">
           <h2 className="h-mid">
-            <span className="fig">{String(savedKos.length).padStart(2, '0')}</span> kamar
+            <span className="num">{savedKos.length}</span> kamar
           </h2>
           {savedKos.length > 0 && !confirming ? (
             <button type="button" className="btn btn-danger" onClick={() => setConfirming(true)}>
-              Kosongkan daftar
+              Kosongkan simpanan
             </button>
           ) : null}
           {confirming ? (
-            <div className="confirm" role="alertdialog" aria-label="Konfirmasi kosongkan daftar">
-              <span>Hapus {savedKos.length} kamar dari simpanan?</span>
+            <div className="confirm" role="alertdialog" aria-label="Konfirmasi kosongkan simpanan">
+              <span>
+                Hapus <span className="num">{savedKos.length}</span> kamar dari simpanan?
+              </span>
               <button type="button" className="btn btn-danger-fill" onClick={clearAll}>
                 Ya, hapus semua
               </button>
@@ -93,7 +95,7 @@ export default function SavedPage() {
                   <span className="index-main">
                     <span className="index-name">{item.name}</span>
                     <span className="index-meta">
-                      <span className="fig">{formatDistance(item.distance_km)}</span> · {item.address}
+                      <span className="num">{formatDistance(item.distance_km)}</span> · {item.address}
                     </span>
                   </span>
                   <span className="index-rent fig">{formatCurrency(item.price)}</span>
@@ -114,14 +116,14 @@ export default function SavedPage() {
       </section>
 
       <section className="block">
-        <h2 className="h-mid">Sebelum menghubungi pemilik</h2>
+        <h2 className="h-sec">Sebelum menghubungi pemilik</h2>
         <p className="body-copy">
           Tanyakan masa sewa minimum, aturan tamu, dan apakah listrik dihitung terpisah. Harga di denah adalah
           sewa per bulan per 10 Des 2026, jadi konfirmasi angka terakhir lewat pesan.
         </p>
         <div className="actions">
           <Link className="btn btn-line" href="/filter">
-            Filter kamar lain
+            Filter kamar
           </Link>
         </div>
       </section>

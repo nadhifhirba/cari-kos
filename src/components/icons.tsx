@@ -82,6 +82,24 @@ export function IconChat({ className }: IconProps) {
   );
 }
 
+export function IconPlan({ className }: IconProps) {
+  return (
+    <svg {...base} className={className} aria-hidden="true" focusable="false">
+      <path d="M4 4h16v16H4zM4 12h8M12 4v8M16 20v-5" />
+    </svg>
+  );
+}
+
+export function IconSliders({ className }: IconProps) {
+  return (
+    <svg {...base} className={className} aria-hidden="true" focusable="false">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </svg>
+  );
+}
+
 export function DoorSwing({ open }: { open: boolean }) {
   return (
     <svg className="swing" viewBox="0 0 52 52" width="40" height="40" aria-hidden="true" focusable="false">

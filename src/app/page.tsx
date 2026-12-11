@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { DoorSwing, IconArrow, IconHeart, IconStar } from '@/components/icons';
-import { formatCurrency, formatDistance, formatRating, formatShort, roomNumber } from '@/lib/format';
+import { DoorSwing, IconArrow, IconChat, IconHeart, IconStar } from '@/components/icons';
+import { formatCurrency, formatDistance, formatRating, roomNumber, roomPhoto, waLink } from '@/lib/format';
 import { Kos, kosTypeLabel, useKosStore } from '@/lib/store';
 
 type SortKey = 'harga' | 'jarak';
@@ -43,28 +43,29 @@ export default function HomePage() {
   return (
     <>
       <div className="field">
-        <section className="plan" aria-label="Denah Lorong B">
-          <h1 className="title">Lorong B</h1>
-          <p className="stat">
-            <span className="fig">{kosList.length}</span> kamar, {formatShort(cheapest)} sampai{' '}
-            {formatShort(priciest)} per bulan
-          </p>
-          <div className="hatch" aria-hidden="true" />
+        <section className="plan" aria-label="Denah Lorong">
+          <div className="hall-copy">
+            <h1 className="title">Lorong</h1>
+            <p className="stat">
+              <span className="num">{kosList.length}</span> pintu kos, sewa {formatCurrency(cheapest)} sampai {formatCurrency(priciest)}{' '}
+              per bulan.
+            </p>
+            <p className="stat-hint">Ketuk pintu untuk membuka kamarnya.</p>
+          </div>
           <div className="doors doors-top">{renderDoors(0, 5, 'top')}</div>
           <div className="doors doors-bottom">{renderDoors(5, 10, 'bottom')}</div>
         </section>
 
         <aside className="slip" aria-label="Kamar yang sedang dibuka" aria-live="polite">
-          <p className="slip-no fig">{roomNumber(activeIndex)}</p>
+          <img className="slip-photo" src={roomPhoto(activeIndex)} alt="" width={160} height={120} />
           <div className="slip-main">
             <p className="slip-key">
               Kamar {roomNumber(activeIndex)} · {kosTypeLabel[active.type]} · <IconStar />{' '}
-              <span className="fig">{formatRating(active.rating)}</span>
+              <span className="num">{formatRating(active.rating)}</span>
             </p>
             <h2 className="slip-name">{active.name}</h2>
             <p className="slip-meta">
-              {active.address}. <span className="fig">{formatDistance(active.distance_km)}</span> dari stasiun
-              terdekat.
+              {active.address}. <span className="num">{formatDistance(active.distance_km)}</span> dari stasiun terdekat.
             </p>
             <ul className="tags" aria-label="Fasilitas">
               {active.facilities.map((facility) => (
@@ -80,8 +81,11 @@ export default function HomePage() {
               <span className="slip-unit">per bulan</span>
             </p>
             <div className="slip-actions">
-              <Link className="btn btn-fill" href={`/detail/${active.id}`}>
-                Detail kamar <IconArrow />
+              <a className="btn btn-fill" href={waLink(active.contact, active.name)} target="_blank" rel="noreferrer">
+                <IconChat /> Hubungi
+              </a>
+              <Link className="btn btn-line" href={`/detail/${active.id}`}>
+                Detail <IconArrow />
               </Link>
               <button
                 type="button"
@@ -97,6 +101,16 @@ export default function HomePage() {
         </aside>
       </div>
 
+      <div className="quick">
+        <div className="quick-text">
+          <span className="quick-name">{active.name}</span>
+          <span className="quick-price fig">{formatCurrency(active.price)}</span>
+        </div>
+        <a className="btn btn-fill" href={waLink(active.contact, active.name)} target="_blank" rel="noreferrer">
+          <IconChat /> Hubungi
+        </a>
+      </div>
+
       <section className="roster" aria-label="Daftar kamar">
         <div className="roster-head">
           <h2 className="h-mid">Semua kamar</h2>
@@ -109,7 +123,7 @@ export default function HomePage() {
                 aria-pressed={sortBy === option}
                 onClick={() => setSortBy(option)}
               >
-                {option === 'harga' ? 'Termurah' : 'Terdekat'}
+                {option === 'harga' ? 'Termurah' : 'Terdekat ke stasiun'}
               </button>
             ))}
           </div>
@@ -122,7 +136,7 @@ export default function HomePage() {
                 <span className="index-main">
                   <span className="index-name">{item.name}</span>
                   <span className="index-meta">
-                    {kosTypeLabel[item.type]} · <span className="fig">{formatDistance(item.distance_km)}</span>
+                    {kosTypeLabel[item.type]} · <span className="num">{formatDistance(item.distance_km)}</span> ke stasiun
                   </span>
                 </span>
                 <span className="index-rent fig">{formatCurrency(item.price)}</span>
@@ -155,7 +169,7 @@ function Door({ item, index, row, selected, saved, onPick }: DoorProps) {
       data-selected={selected}
       data-saved={saved}
       aria-pressed={selected}
-      aria-label={`Kamar ${roomNumber(index)}, ${item.name}, ${formatCurrency(item.price)} per bulan${saved ? ', tersimpan' : ''}`}
+      aria-label={`Kamar ${roomNumber(index)}, ${item.name}, ${kosTypeLabel[item.type]}, ${formatDistance(item.distance_km)}, ${formatCurrency(item.price)} per bulan${saved ? ', tersimpan' : ''}`}
       onClick={() => onPick(item.id)}
     >
       <span className="door-no fig">
@@ -163,7 +177,10 @@ function Door({ item, index, row, selected, saved, onPick }: DoorProps) {
         {saved ? ' · simpan' : ''}
       </span>
       <span className="door-name">{item.name}</span>
-      <span className="door-rent fig">{formatShort(item.price)}</span>
+      <span className="door-meta">
+        {kosTypeLabel[item.type]} · <span className="num">{formatDistance(item.distance_km)}</span>
+      </span>
+      <span className="door-rent fig">{formatCurrency(item.price)}</span>
       <DoorSwing open={selected} />
     </button>
   );

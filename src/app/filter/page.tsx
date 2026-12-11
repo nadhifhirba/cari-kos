@@ -8,15 +8,17 @@ import { formatCurrency, formatDistance, formatRating, roomNumber } from '@/lib/
 
 type TypeOption = 'all' | 'putra' | 'putri' | 'campur';
 const typeOptions: TypeOption[] = ['all', 'putra', 'putri', 'campur'];
-const DEFAULT_PRICE = '3500000';
+const DEFAULT_PRICE = 3500000;
 const PRICE_CEILING = 20000000;
+
+const group = (value: number) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value);
 
 function priceError(raw: string): string | null {
   const text = raw.trim();
   if (text === '') return 'Isi harga maksimal dulu.';
   if (text.startsWith('-')) return 'Harga tidak boleh negatif.';
-  if (!/^\d+$/.test(text)) return 'Tulis angka saja, tanpa titik, koma, atau huruf.';
-  const value = Number(text);
+  if (!/^\d+$/.test(text.replace(/\./g, ''))) return 'Tulis angka saja, tanpa koma atau huruf.';
+  const value = Number(text.replace(/\./g, ''));
   if (value === 0) return 'Harga harus lebih dari Rp 0.';
   if (value > PRICE_CEILING) return `Terlalu besar. Maksimal ${formatCurrency(PRICE_CEILING)}.`;
   return null;
@@ -24,13 +26,13 @@ function priceError(raw: string): string | null {
 
 export default function FilterPage() {
   const kos = useKosStore((state) => state.kos);
-  const [priceText, setPriceText] = useState(DEFAULT_PRICE);
+  const [priceText, setPriceText] = useState(group(DEFAULT_PRICE));
   const [type, setType] = useState<TypeOption>('all');
   const [maxDistance, setMaxDistance] = useState(3);
   const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
 
   const error = priceError(priceText);
-  const maxPrice = error ? null : Number(priceText);
+  const maxPrice = error ? null : Number(priceText.replace(/\./g, ''));
 
   const filtered = useMemo(() => {
     if (maxPrice === null) return [];
@@ -49,36 +51,56 @@ export default function FilterPage() {
     );
 
   const reset = () => {
-    setPriceText(DEFAULT_PRICE);
+    setPriceText(group(DEFAULT_PRICE));
     setType('all');
     setMaxDistance(3);
     setSelectedFacilities([]);
   };
 
+  const formatOnBlur = () => {
+    if (priceError(priceText) === null) setPriceText(group(Number(priceText.replace(/\./g, ''))));
+  };
+
+  const priceChanged = maxPrice !== DEFAULT_PRICE;
   const activeCount =
-    selectedFacilities.length + (type === 'all' ? 0 : 1) + (priceText !== DEFAULT_PRICE ? 1 : 0) + (maxDistance < 3 ? 1 : 0);
+    selectedFacilities.length + (type === 'all' ? 0 : 1) + (priceChanged ? 1 : 0) + (maxDistance < 3 ? 1 : 0);
 
   return (
     <div className="sheet">
       <h1 className="display-md">Filter kamar</h1>
       <p className="lede">Atur harga, tipe, jarak, dan fasilitas; daftar menyusut tiap syarat.</p>
 
+      <p className="count-sticky" aria-live="polite">
+        <span>
+          <span className="num">{error ? 0 : filtered.length}</span> dari <span className="num">{kos.length}</span> kamar cocok
+        </span>
+        <a href="#hasil" className="btn-text-link">
+          Lihat hasil
+        </a>
+      </p>
+
       <div className="filter-grid">
         <section className="controls" aria-label="Penyaring kamar">
           <div className="control">
             <label className="control-label" htmlFor="harga">
-              Harga maksimal per bulan (Rp)
+              Harga maksimal per bulan
             </label>
-            <input
-              id="harga"
-              className="field-input fig"
-              inputMode="numeric"
-              autoComplete="off"
-              value={priceText}
-              aria-invalid={error !== null}
-              aria-describedby="harga-pesan"
-              onChange={(event) => setPriceText(event.target.value)}
-            />
+            <div className="money">
+              <span className="money-unit" aria-hidden="true">
+                Rp
+              </span>
+              <input
+                id="harga"
+                className="field-input fig"
+                inputMode="numeric"
+                autoComplete="off"
+                value={priceText}
+                aria-invalid={error !== null}
+                aria-describedby="harga-pesan"
+                onChange={(event) => setPriceText(event.target.value)}
+                onBlur={formatOnBlur}
+              />
+            </div>
             <p id="harga-pesan" className="field-msg" data-state={error ? 'error' : 'ok'}>
               {error ?? `Menampilkan kamar sampai ${formatCurrency(maxPrice ?? 0)}.`}
             </p>
@@ -105,7 +127,7 @@ export default function FilterPage() {
 
           <div className="control">
             <label className="control-label" htmlFor="jarak">
-              Jarak maksimal ke stasiun: <span className="fig">{formatDistance(maxDistance)}</span>
+              Jarak maksimal ke stasiun: <span className="num">{formatDistance(maxDistance)}</span>
             </label>
             <input
               id="jarak"
@@ -121,7 +143,7 @@ export default function FilterPage() {
 
           <div className="control">
             <span className="control-label">
-              Fasilitas wajib: <span className="fig">{selectedFacilities.length}</span> dipilih
+              Fasilitas wajib: <span className="num">{selectedFacilities.length}</span> dipilih
             </span>
             <div className="checks">
               {facilitiesCatalog.map((facility) => (
@@ -139,7 +161,13 @@ export default function FilterPage() {
           </div>
 
           <div className="control-foot">
-            <span>{activeCount === 0 ? 'Belum ada syarat' : `${activeCount} syarat aktif`}</span>
+            <span>
+              {activeCount === 0 ? 'Belum ada syarat' : (
+                <>
+                  <span className="num">{activeCount}</span> syarat aktif
+                </>
+              )}
+            </span>
             <button type="button" className="btn btn-line" onClick={reset} disabled={activeCount === 0}>
               Atur ulang
             </button>
@@ -147,13 +175,13 @@ export default function FilterPage() {
           {activeCount === 0 ? <p className="field-msg">Atur ulang aktif setelah ada syarat yang diubah.</p> : null}
         </section>
 
-        <section className="results" aria-live="polite">
+        <section className="results" id="hasil" aria-live="polite">
           <div className="results-head">
             <h2 className="h-mid">
-              <span className="fig">{String(filtered.length).padStart(2, '0')}</span> kamar cocok
+              <span className="num">{String(filtered.length).padStart(2, '0')}</span> kamar cocok
             </h2>
             <span className="muted">
-              dari <span className="fig">{kos.length}</span> kamar
+              dari <span className="num">{kos.length}</span> kamar
             </span>
           </div>
 
@@ -181,8 +209,8 @@ export default function FilterPage() {
                     <span className="index-main">
                       <span className="index-name">{item.name}</span>
                       <span className="index-meta">
-                        {kosTypeLabel[item.type]} · <span className="fig">{formatDistance(item.distance_km)}</span> ·{' '}
-                        <span className="fig">{formatRating(item.rating)}</span>
+                        {kosTypeLabel[item.type]} · <span className="num">{formatDistance(item.distance_km)}</span> ·{' '}
+                        <span className="num">{formatRating(item.rating)}</span>
                       </span>
                     </span>
                     <span className="index-rent fig">{formatCurrency(item.price)}</span>

@@ -18,3 +18,5 @@ export const formatShort = (value: number) =>
   `Rp${NBSP}${(value / 1000000).toFixed(2).replace(/0$/, '').replace('.', ',')}${NBSP}jt`;
 
 export const roomNumber = (index: number) => String(index + 1).padStart(2, '0');
+
+export const roomPhoto = (index: number) => `/photos/kos-${(index % 3) + 1}.webp`;
