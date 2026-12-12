@@ -11,7 +11,8 @@ import {
   formatDistance,
   formatRating,
   groupDigits,
-  readDigits,
+  hasMoneyWords,
+  parseMoney,
   rentShare,
   roomNumber,
   roomPhoto,
@@ -33,8 +34,6 @@ export default function HomePage() {
   const [sortBy, setSortBy] = useState<SortKey>('harga');
   const picked = useRef(false);
   const slipRef = useRef<HTMLElement>(null);
-  const [slipInView, setSlipInView] = useState(false);
-  const [scrollingDown, setScrollingDown] = useState(false);
 
   const pick = (id: string) => {
     picked.current = true;
@@ -45,31 +44,11 @@ export default function HomePage() {
     if (!picked.current) return;
     picked.current = false;
     const slip = slipRef.current;
-    if (!slip || window.innerWidth <= 700) return;
-    const box = slip.getBoundingClientRect();
-    if (box.bottom > window.innerHeight || box.top < 0) slip.scrollIntoView({ block: 'nearest' });
-  }, [activeId]);
-
-  useEffect(() => {
-    const slip = slipRef.current;
     if (!slip) return;
-    const watch = new IntersectionObserver(([entry]) => setSlipInView(entry.isIntersecting), { threshold: 0.4 });
-    watch.observe(slip);
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 6) return;
-      setScrollingDown(y > last);
-      last = y;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      watch.disconnect();
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, []);
-
-  const quickHidden = slipInView || scrollingDown;
+    const box = slip.getBoundingClientRect();
+    const floor = window.innerWidth <= 700 ? window.innerHeight - 64 : window.innerHeight;
+    if (box.bottom > floor || box.top < 0) slip.scrollIntoView({ block: 'nearest' });
+  }, [activeId]);
 
   const active = kosList.find((item) => item.id === activeId) ?? kosList[0];
   const activeIndex = kosList.indexOf(active);
@@ -103,12 +82,13 @@ export default function HomePage() {
         <section className="plan" aria-label="Denah Lorong">
           <div className="hall-copy">
             <h1 className="title">Lorong</h1>
-            <p className="stat">
-              <span className="num">{kosList.length}</span> pintu kos, sewa {formatCurrency(cheapest)} sampai {formatCurrency(priciest)}{' '}
-              per bulan.
-            </p>
-            <p className="stat-hint">Ketuk pintu untuk membuka kosnya.</p>
-            <PayGauge />
+            <div className="hall-text">
+              <p className="stat">
+                <span className="num">{kosList.length}</span> pintu kos, sewa {formatCurrency(cheapest)} sampai{' '}
+                {formatCurrency(priciest)} per bulan. Ketuk pintu untuk membuka kosnya.
+              </p>
+              <PayGauge />
+            </div>
           </div>
           <div className="doors doors-top">{renderDoors(0, 5, 'top')}</div>
           <div className="doors doors-bottom">{renderDoors(5, 10, 'bottom')}</div>
@@ -163,16 +143,6 @@ export default function HomePage() {
             </div>
           </div>
         </aside>
-      </div>
-
-      <div className="quick" data-hidden={quickHidden} inert={quickHidden}>
-        <div className="quick-text">
-          <span className="quick-name">{active.name}</span>
-          <span className="quick-price fig">{formatCurrency(active.price)}</span>
-        </div>
-        <a className="btn btn-fill" href={waLink(active.contact, active.name)} target="_blank" rel="noreferrer">
-          <IconChat /> Hubungi
-        </a>
       </div>
 
       <section className="roster" aria-label="Daftar kos">
@@ -264,17 +234,24 @@ function PayGauge() {
   const freshFocus = useRef(false);
 
   useEffect(() => {
-    setText(pay ? groupDigits(String(pay)) : '');
+    setText((current) => (parseMoney(current) === pay ? current : pay ? groupDigits(String(pay)) : ''));
   }, [pay]);
 
-  const value = readDigits(text);
-  const error = text !== '' && value < PAY_FLOOR ? `Isi gaji bersih per bulan, minimal ${formatCurrency(PAY_FLOOR)}.` : null;
+  const value = parseMoney(text);
+  const error =
+    text === ''
+      ? null
+      : value === null
+        ? 'Tulis angka saja, atau pakai rb dan jt, contoh 6jt atau 6.500.000.'
+        : value < PAY_FLOOR
+          ? `Gaji bersih per bulan minimal ${formatCurrency(PAY_FLOOR)}. Terbaca ${formatCurrency(value)}.`
+          : null;
 
   const commit = (next: string) => {
     setText(next);
-    const amount = readDigits(next);
-    if (next === '') setPay(null);
-    else if (amount >= PAY_FLOOR) setPay(amount);
+    const amount = parseMoney(next);
+    if (next.trim() === '') setPay(null);
+    else if (amount !== null && amount >= PAY_FLOOR) setPay(amount);
   };
 
   return (
@@ -289,9 +266,9 @@ function PayGauge() {
         <input
           id="gaji"
           className="gauge-input fig"
-          inputMode="numeric"
+          inputMode="text"
           autoComplete="off"
-          placeholder="contoh 6.000.000"
+          placeholder="contoh 6.000.000 atau 6jt"
           value={text}
           aria-invalid={touched && error !== null}
           aria-describedby="gaji-pesan"
@@ -305,9 +282,13 @@ function PayGauge() {
           }}
           onChange={(event) => {
             freshFocus.current = false;
-            commit(groupDigits(event.target.value));
+            const raw = event.target.value.slice(0, 20);
+            commit(hasMoneyWords(raw) ? raw : groupDigits(raw));
           }}
-          onBlur={() => setTouched(true)}
+          onBlur={() => {
+            setTouched(true);
+            if (value !== null && value >= PAY_FLOOR) setText(groupDigits(String(value)));
+          }}
         />
       </div>
       <p id="gaji-pesan" className="gauge-msg" data-state={touched && error ? 'error' : 'ok'}>

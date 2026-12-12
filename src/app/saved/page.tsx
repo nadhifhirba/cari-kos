@@ -178,45 +178,70 @@ export default function SavedPage() {
       {savedKos.length > 0 ? (
         <section className="block compare" aria-labelledby="banding-judul">
           <h2 className="h-sec" id="banding-judul">
-            Harga dan kamar berdampingan
+            {savedKos.length === 1 ? 'Rincian kamar' : 'Harga dan kamar berdampingan'}
           </h2>
           {savedKos.length === 1 ? (
-            <p className="body-copy">Simpan satu kos lagi dari denah untuk melihat selisihnya di sini.</p>
-          ) : null}
-          <div className="compare-scroll" role="region" aria-labelledby="banding-judul" tabIndex={0}>
-            <table className="compare-table">
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <span className="sr-only">Rincian</span>
-                  </th>
-                  {savedKos.map((item) => (
-                    <th scope="col" key={item.id}>
-                      <span className="compare-no fig">Kos {roomNumber(kos.indexOf(item))}</span>
-                      <span className="compare-name">{item.name}</span>
-                      <RoomDrawing kode={item.id} label={`Denah kamar ${item.name}`} />
-                    </th>
+            <>
+              <div className="solo">
+                <figure className="figure solo-plan">
+                  <RoomDrawing kode={savedKos[0].id} label={`Denah kamar ${savedKos[0].name}`} />
+                  <figcaption>
+                    Kos {roomNumber(kos.indexOf(savedKos[0]))} · {savedKos[0].name}
+                  </figcaption>
+                </figure>
+                <dl className="spec-list">
+                  {rows.filter((row) => row.label !== 'Selisih dari termurah').map((row) => (
+                    <div className="spec-row" key={row.label}>
+                      <dt>{row.label}</dt>
+                      <dd>{row.cell(savedKos[0])}</dd>
+                    </div>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => {
-                  const bestId = row.best ? row.best(savedKos) : null;
-                  return (
-                    <tr key={row.label}>
-                      <th scope="row">{row.label}</th>
-                      {savedKos.map((item) => (
-                        <td key={item.id} data-best={bestId === item.id}>
-                          {row.cell(item)}
-                          {bestId === item.id && row.bestWord ? <span className="compare-best">{row.bestWord}</span> : null}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                </dl>
+              </div>
+              <p className="body-copy">
+                Simpan satu kos lagi dari denah, lalu keduanya tampil berdampingan dengan selisih harga dan ukuran
+                kamarnya.{' '}
+                <Link href="/" className="btn-text-link">
+                  Buka denah
+                </Link>
+              </p>
+            </>
+          ) : (
+            <div className="compare-scroll" role="region" aria-labelledby="banding-judul" tabIndex={0}>
+              <table className="compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <span className="sr-only">Rincian</span>
+                    </th>
+                    {savedKos.map((item) => (
+                      <th scope="col" key={item.id}>
+                        <span className="compare-no fig">Kos {roomNumber(kos.indexOf(item))}</span>
+                        <span className="compare-name">{item.name}</span>
+                        <RoomDrawing kode={item.id} label={`Denah kamar ${item.name}`} />
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => {
+                    const bestId = row.best ? row.best(savedKos) : null;
+                    return (
+                      <tr key={row.label}>
+                        <th scope="row">{row.label}</th>
+                        {savedKos.map((item) => (
+                          <td key={item.id} data-best={bestId === item.id}>
+                            {row.cell(item)}
+                            {bestId === item.id && row.bestWord ? <span className="compare-best">{row.bestWord}</span> : null}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
           <p className="field-msg">Ukuran kamar perkiraan dari denah, cek langsung saat survei.</p>
         </section>
       ) : null}

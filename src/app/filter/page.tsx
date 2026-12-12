@@ -56,6 +56,9 @@ export default function FilterPage() {
         : [...selectedFacilities, facility]
     });
 
+  const cheapest = Math.min(...kos.map((item) => item.price));
+  const belowAll = maxPrice !== null && maxPrice < cheapest;
+
   const priceChanged = maxPrice !== DEFAULT_PRICE;
   const activeCount =
     selectedFacilities.length +
@@ -110,9 +113,21 @@ export default function FilterPage() {
                 }}
               />
             </div>
-            <p id="harga-pesan" className="field-msg" data-state={error ? 'error' : 'ok'}>
-              {error ?? `Menampilkan kos sampai ${formatCurrency(maxPrice ?? 0)}.`}
+            <p id="harga-pesan" className="field-msg" data-state={error || belowAll ? 'error' : 'ok'}>
+              {error ??
+                (belowAll
+                  ? `Belum ada kos semurah ini. Yang termurah ${formatCurrency(cheapest)} per bulan.`
+                  : `Menampilkan kos sampai ${formatCurrency(maxPrice ?? 0)}. Termurah ${formatCurrency(cheapest)}.`)}
             </p>
+            {belowAll ? (
+              <button
+                type="button"
+                className="btn btn-line btn-fit"
+                onClick={() => setFilter({ priceText: groupDigits(String(cheapest)) })}
+              >
+                Naikkan ke {formatCurrency(cheapest)}
+              </button>
+            ) : null}
           </div>
 
           <div className="control">

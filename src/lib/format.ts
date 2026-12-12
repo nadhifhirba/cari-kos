@@ -42,3 +42,21 @@ export const fitWord: Record<Fit, string> = {
 };
 
 export const formatMetre = (value: number) => value.toFixed(1).replace('.', ',');
+
+const MONEY_UNITS: Record<string, number> = { rb: 1e3, ribu: 1e3, k: 1e3, jt: 1e6, juta: 1e6 };
+
+export const parseMoney = (text: string): number | null => {
+  const clean = text.toLowerCase().replace(/rp/g, '').replace(/\s+/g, '');
+  if (clean === '') return null;
+  const match = clean.match(/^(\d+(?:[.,]\d+)*)(rb|ribu|k|jt|juta)?$/);
+  if (!match) return null;
+  const [, figure, unit] = match;
+  if (!unit) return Number(figure.replace(/\D/g, ''));
+  const parts = figure.split(/[.,]/);
+  const last = parts[parts.length - 1];
+  const decimal = parts.length === 2 && last.length <= 2;
+  const amount = decimal ? Number(`${parts[0]}.${last}`) : Number(parts.join(''));
+  return Math.round(amount * MONEY_UNITS[unit]);
+};
+
+export const hasMoneyWords = (text: string) => /[a-z,]/i.test(text.replace(/rp/i, ''));
