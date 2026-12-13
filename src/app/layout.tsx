@@ -13,7 +13,7 @@ import Chrome from '@/components/chrome';
 import './globals.css';
 
 export const metadata: Metadata = {
-  appleWebApp: { capable: true, title: 'Lorong' },
+  appleWebApp: { capable: true, title: 'Lorong', statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
   title: 'Lorong · cari kos lewat denah lorongnya',
   description:
