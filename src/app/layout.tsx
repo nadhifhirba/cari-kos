@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { SwRegister } from '@/components/sw-register';
 import type { ReactNode } from 'react';
 import '@fontsource/red-hat-display/500.css';
 import '@fontsource/red-hat-display/700.css';
@@ -12,6 +13,8 @@ import Chrome from '@/components/chrome';
 import './globals.css';
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: 'Lorong' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
   title: 'Lorong · cari kos lewat denah lorongnya',
   description:
     'Lorong menggambar daftar kos sebagai denah satu lorong: tiap kamar membawa sewa bulanan, jarak, fasilitas, dan kontak pemilik.',
@@ -22,6 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
   themeColor: '#b5532f',
@@ -31,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id">
       <body>
+        <SwRegister />
         <a className="skip-link" href="#main">
           Lewati ke denah
         </a>
