@@ -93,7 +93,9 @@ main { outline: none; }
 .btn:disabled:hover { background: var(--plaster-lo); border-color: var(--rule); color: var(--ink-2); cursor: not-allowed; }
 .btn-fill { background: var(--ink); color: var(--plaster); border-color: var(--ink); }
 .btn-fill:hover { background: var(--ink-hover); }
-.btn-line:hover:not(:disabled) { background: var(--ink); color: var(--plaster); }
+@media (hover: hover) {
+  .btn-line:hover:not(:disabled) { background: var(--ink); color: var(--plaster); }
+}
 .btn-text { border-color: transparent; padding: 0 8px; text-decoration: underline; text-underline-offset: 4px; }
 .btn-danger { color: var(--danger); border-color: var(--danger); }
 .btn-danger:hover { background: var(--danger); color: var(--plaster); }
@@ -141,7 +143,12 @@ main { outline: none; }
 .door-heart { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; flex: none; }
 .door-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; line-height: 1.2; min-height: 2.4em; max-width: 16ch; }
 .door-meta { font-size: 14px; }
-.door-rent { font-size: 18px; }
+.door-rent { font-size: 18px; white-space: nowrap; }
+.door:has(.door-share) { container-type: inline-size; }
+.door-rent:has(.door-share) { font-size: clamp(12px, 9.6cqi, 18px); letter-spacing: -0.03em; }
+@media (min-width: 701px) {
+  .door[data-row='top']:has(.door-share) { padding-bottom: 40px; }
+}
 .swing { position: absolute; right: 0; width: 40px; height: 40px; overflow: visible; }
 .door[data-row='top'] .swing { bottom: -2px; }
 .door[data-row='bottom'] .swing { top: -2px; transform: scaleY(-1); }
@@ -168,9 +175,15 @@ main { outline: none; }
 .slip-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .slip .btn-fill { background: var(--plaster); color: var(--ink); border-color: var(--plaster); }
 .slip .btn-fill:hover { background: var(--plaster-hi); }
-.slip .btn-line:hover { background: var(--plaster); color: var(--ink); }
-.btn-save[aria-pressed='true'] { border-style: dashed; }
-.btn-save[aria-pressed='true'] svg { fill: currentColor; }
+@media (hover: hover) {
+  .slip .btn-line:hover { background: var(--plaster); color: var(--ink); }
+}
+.btn-save[aria-pressed='true'],
+.btn-save[aria-pressed='true']:hover:not(:disabled) { background: var(--plaster-lo); color: var(--ink); border-color: var(--ink); }
+.btn-save[aria-pressed='true'] svg { color: var(--field); }
+.slip .btn-save[aria-pressed='true'],
+.slip .btn-save[aria-pressed='true']:hover { background: var(--chip); color: var(--plaster); border-color: var(--plaster); }
+.slip .btn-save[aria-pressed='true'] svg { color: var(--plaster); }
 
 /* roster */
 .roster { padding: 48px var(--pad) 48px; max-width: calc(var(--page) + 2 * var(--pad)); margin: 0 auto; }
@@ -212,6 +225,7 @@ main { outline: none; }
 .dwg-door { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .dwg-dim line { stroke: var(--ink); stroke-width: 1; }
 .dwg-furniture { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.dwg-outside rect { stroke-dasharray: 5 4; }
 .dwg-text { font-family: var(--font-text), sans-serif; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; fill: var(--ink); stroke: none; }
 .dwg-tag { font-family: var(--font-text), sans-serif; font-size: 13px; font-weight: 500; fill: var(--ink-2); stroke: none; }
 .spec { display: grid; gap: 16px; }
@@ -230,7 +244,8 @@ html:has(.contact-bar) { scroll-padding-bottom: 96px; }
   position: sticky; bottom: 0; z-index: 20;
   display: flex; gap: 12px; flex-wrap: wrap;
   margin-inline: calc(-1 * var(--pad)); padding: 12px var(--pad);
-  background: var(--plaster); border-top: 2px solid var(--ink);
+  background: linear-gradient(var(--ink), var(--ink)) center top / calc(100% - 2 * var(--pad)) 2px no-repeat, var(--plaster);
+  padding-top: 14px;
 }
 
 .filter-grid { display: grid; grid-template-columns: 380px 1fr; gap: 48px; align-items: start; }
@@ -296,7 +311,7 @@ html:has(.contact-bar) { scroll-padding-bottom: 96px; }
   .door { min-height: 96px; margin: -1px 0; padding: 8px 48px 8px 10px; gap: 2px; display: grid; grid-template-columns: 1fr; align-content: start; }
   .door-name { min-height: 0; font-size: 15px; max-width: none; overflow-wrap: anywhere; }
   .door-meta { font-size: 14px; }
-  .door-rent { font-size: 15px; }
+  .door-rent, .door-rent:has(.door-share) { font-size: 15px; letter-spacing: 0; }
   .door-no { font-size: 14px; }
   .door[data-row='top'] .swing,
   .door[data-row='bottom'] .swing { top: auto; bottom: -2px; transform: none; width: 36px; height: 36px; }

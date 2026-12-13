@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { IconArrow, IconBack, IconChat, IconHeart, IconPhone, IconStar } from '@/components/icons';
+import { IconArrow, IconBack, IconChat, IconCheck, IconHeart, IconPhone, IconStar } from '@/components/icons';
 import RoomDrawing, { roomSize } from '@/components/room-drawing';
 import {
   fitOf,
@@ -57,8 +57,8 @@ export default function DetailPage() {
           <IconBack /> Kembali
         </button>
         <button type="button" className="btn btn-line btn-save" aria-pressed={saved} onClick={() => toggleSaved(item.id)}>
-          <IconHeart filled={saved} />
-          {saved ? 'Hapus dari simpanan' : 'Simpan'}
+          {saved ? <IconCheck /> : <IconHeart />}
+          {saved ? 'Tersimpan' : 'Simpan'}
         </button>
       </div>
 
@@ -80,7 +80,7 @@ export default function DetailPage() {
           <figcaption>Foto contoh suasana kamar kos, bukan foto kamar ini.</figcaption>
         </figure>
         <figure className="figure">
-          <RoomDrawing kode={item.id} label={`Denah ${item.name}`} />
+          <RoomDrawing kode={item.id} facilities={item.facilities} label={`Denah ${item.name}`} />
           <figcaption>Denah kamar di kos {number}. Ukuran perkiraan, cek langsung saat survei.</figcaption>
         </figure>
         </div>
@@ -149,6 +149,7 @@ export default function DetailPage() {
               <RoomDrawing
                 kode={item.id}
                 variant={photoIndex + 1}
+                facilities={item.facilities}
                 label={`Tata letak alternatif ${photoIndex + 1} untuk ${item.name}`}
               />
               <figcaption>Tata letak alternatif {photoIndex + 1}</figcaption>

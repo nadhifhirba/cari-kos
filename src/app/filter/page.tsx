@@ -97,7 +97,7 @@ export default function FilterPage() {
                 inputMode="numeric"
                 autoComplete="off"
                 value={priceText}
-                aria-invalid={error !== null}
+                aria-invalid={error !== null || belowAll}
                 aria-describedby="harga-pesan"
                 onFocus={(event) => {
                   freshFocus.current = true;

@@ -184,7 +184,7 @@ export default function SavedPage() {
             <>
               <div className="solo">
                 <figure className="figure solo-plan">
-                  <RoomDrawing kode={savedKos[0].id} label={`Denah kamar ${savedKos[0].name}`} />
+                  <RoomDrawing kode={savedKos[0].id} facilities={savedKos[0].facilities} label={`Denah kamar ${savedKos[0].name}`} />
                   <figcaption>
                     Kos {roomNumber(kos.indexOf(savedKos[0]))} · {savedKos[0].name}
                   </figcaption>
@@ -218,7 +218,7 @@ export default function SavedPage() {
                       <th scope="col" key={item.id}>
                         <span className="compare-no fig">Kos {roomNumber(kos.indexOf(item))}</span>
                         <span className="compare-name">{item.name}</span>
-                        <RoomDrawing kode={item.id} label={`Denah kamar ${item.name}`} />
+                        <RoomDrawing kode={item.id} facilities={item.facilities} label={`Denah kamar ${item.name}`} />
                       </th>
                     ))}
                   </tr>

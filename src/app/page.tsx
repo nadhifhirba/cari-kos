@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DoorSwing, IconArrow, IconChat, IconHeart, IconStar } from '@/components/icons';
+import { DoorSwing, IconArrow, IconChat, IconCheck, IconHeart, IconStar } from '@/components/icons';
 import {
   type Fit,
   fitOf,
@@ -137,8 +137,8 @@ export default function HomePage() {
                 aria-pressed={isSaved}
                 onClick={() => toggleSaved(active.id)}
               >
-                <IconHeart filled={isSaved} />
-                {isSaved ? 'Hapus dari simpanan' : 'Simpan'}
+                {isSaved ? <IconCheck /> : <IconHeart />}
+                {isSaved ? 'Tersimpan' : 'Simpan'}
               </button>
             </div>
           </div>

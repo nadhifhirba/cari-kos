@@ -65,6 +65,14 @@ export function IconHeart({ className, filled }: IconProps & { filled?: boolean 
   );
 }
 
+export function IconCheck({ className }: IconProps) {
+  return (
+    <svg {...base} className={className} aria-hidden="true" focusable="false" strokeWidth={2.25}>
+      <path d="M5 12.5 9.5 17 19 7" />
+    </svg>
+  );
+}
+
 export function IconPhone({ className }: IconProps) {
   return (
     <svg {...base} className={className} aria-hidden="true" focusable="false">

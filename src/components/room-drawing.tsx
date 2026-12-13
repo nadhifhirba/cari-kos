@@ -2,7 +2,11 @@ type RoomDrawingProps = {
   kode: string;
   variant?: number;
   label?: string;
+  facilities?: string[];
 };
+
+export const hasOutsideBath = (facilities: string[] = []) =>
+  facilities.some((item) => item.toLowerCase().includes('kamar mandi luar'));
 
 function seedNumber(seed: string, salt: number) {
   let total = salt;
@@ -27,7 +31,7 @@ const ROOM_METRES: Record<string, [number, number]> = {
 
 function roomPx(kode: string, variant: number) {
   const base = seedNumber(kode, variant * 17);
-  const known = variant === 0 ? ROOM_METRES[kode] : undefined;
+  const known = ROOM_METRES[kode];
   if (known) return { base, width: Math.round(known[0] * 56), depth: Math.round(known[1] * 56) };
   return { base, width: 200 + (base % 5) * 14, depth: 150 + (base % 4) * 12 };
 }
@@ -39,7 +43,7 @@ export function roomSize(kode: string, variant = 0) {
   return { w, d, area: Math.round(w * d * 10) / 10 };
 }
 
-export default function RoomDrawing({ kode, variant = 0, label }: RoomDrawingProps) {
+export default function RoomDrawing({ kode, variant = 0, label, facilities }: RoomDrawingProps) {
   const { base, width, depth } = roomPx(kode, variant);
   const x0 = 56;
   const y0 = 44;
@@ -58,6 +62,11 @@ export default function RoomDrawing({ kode, variant = 0, label }: RoomDrawingPro
 
   const bathX = bathRight ? x0 + width - bathSize : x0;
   const bathY = bedAtTop ? y0 + depth - bathSize : y0;
+
+  const bathOutside = hasOutsideBath(facilities);
+  const outSize = Math.min(64, 360 - (x0 + width) - 14);
+  const outX = x0 + width + 10;
+  const outY = doorSide === 2 ? y0 : y0 + depth - outSize;
 
   let door: { line: number[]; arc: string; leaf: number[] };
   if (doorSide === 0) {
@@ -97,12 +106,24 @@ export default function RoomDrawing({ kode, variant = 0, label }: RoomDrawingPro
     <svg className="room-dwg" viewBox="0 0 360 240" role="img" aria-label={label ?? 'Denah kamar dengan ukuran'}>
       <rect className="dwg-wall" x={x0} y={y0} width={width} height={depth} />
 
-      <g className="dwg-furniture">
-        <rect x={bathX} y={bathY} width={bathSize} height={bathSize} />
-        <text x={bathX + bathSize / 2} y={bathY + bathSize / 2 + 4} textAnchor="middle" className="dwg-tag">
-          K. mandi
-        </text>
-      </g>
+      {bathOutside ? (
+        <g className="dwg-furniture dwg-outside">
+          <rect x={outX} y={outY} width={outSize} height={outSize} />
+          <text x={outX + outSize / 2} y={outY + outSize / 2 - 3} textAnchor="middle" className="dwg-tag">
+            K. mandi
+          </text>
+          <text x={outX + outSize / 2} y={outY + outSize / 2 + 13} textAnchor="middle" className="dwg-tag">
+            luar
+          </text>
+        </g>
+      ) : (
+        <g className="dwg-furniture">
+          <rect x={bathX} y={bathY} width={bathSize} height={bathSize} />
+          <text x={bathX + bathSize / 2} y={bathY + bathSize / 2 + 4} textAnchor="middle" className="dwg-tag">
+            K. mandi
+          </text>
+        </g>
+      )}
 
       {winOnTop ? (
         <g>
