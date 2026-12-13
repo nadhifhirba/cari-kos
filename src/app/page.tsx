@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, type Ref, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorSwing, IconArrow, IconChat, IconCheck, IconHeart, IconStar } from '@/components/icons';
 import {
   type Fit,
@@ -34,6 +34,7 @@ export default function HomePage() {
   const [sortBy, setSortBy] = useState<SortKey>('harga');
   const picked = useRef(false);
   const slipRef = useRef<HTMLElement>(null);
+  const inlineRef = useRef<HTMLElement>(null);
 
   const pick = (id: string) => {
     picked.current = true;
@@ -43,7 +44,7 @@ export default function HomePage() {
   useEffect(() => {
     if (!picked.current) return;
     picked.current = false;
-    const slip = slipRef.current;
+    const slip = [inlineRef.current, slipRef.current].find((el) => el && el.offsetParent !== null);
     if (!slip) return;
     const box = slip.getBoundingClientRect();
     const floor = window.innerWidth <= 700 ? window.innerHeight - 64 : window.innerHeight;
@@ -64,16 +65,29 @@ export default function HomePage() {
 
   const renderDoors = (from: number, to: number, row: 'top' | 'bottom') =>
     kosList.slice(from, to).map((item, i) => (
-      <Door
-        key={item.id}
-        item={item}
-        index={from + i}
-        row={row}
-        selected={active.id === item.id}
-        saved={saved.includes(item.id)}
-        share={pay ? rentShare(item.price, pay) : null}
-        onPick={pick}
-      />
+      <Fragment key={item.id}>
+        <Door
+          item={item}
+          index={from + i}
+          row={row}
+          selected={active.id === item.id}
+          saved={saved.includes(item.id)}
+          share={pay ? rentShare(item.price, pay) : null}
+          onPick={pick}
+        />
+        {active.id === item.id ? (
+          <Slip
+            className="slip slip--inline"
+            innerRef={inlineRef}
+            active={active}
+            activeIndex={activeIndex}
+            share={share}
+            pay={pay}
+            isSaved={isSaved}
+            onSave={() => toggleSaved(active.id)}
+          />
+        ) : null}
+      </Fragment>
     ));
 
   return (
@@ -94,55 +108,16 @@ export default function HomePage() {
           <div className="doors doors-bottom">{renderDoors(5, 10, 'bottom')}</div>
         </section>
 
-        <aside className="slip" ref={slipRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
-          <img className="slip-photo" src={roomPhoto(activeIndex)} alt="" width={160} height={120} />
-          <div className="slip-main">
-            <p className="slip-key">
-              Kos {roomNumber(activeIndex)} · {kosTypeLabel[active.type]} · <IconStar />{' '}
-              <span className="num">{formatRating(active.rating)}</span>
-            </p>
-            <h2 className="slip-name">{active.name}</h2>
-            <p className="slip-meta">
-              {active.address}. <span className="num">{formatDistance(active.distance_km)}</span> dari stasiun terdekat.
-            </p>
-            {share !== null && pay ? (
-              <p className="slip-fit" data-fit={fitOf(share)}>
-                Sewa ini <span className="num">{share}%</span> gajimu, {fitWord[fitOf(share)]}. Sisa{' '}
-                <span className="num">{formatCurrency(Math.max(pay - active.price, 0))}</span> per bulan untuk hidup.
-              </p>
-            ) : null}
-            <ul className="tags" aria-label="Fasilitas">
-              {active.facilities.map((facility) => (
-                <li key={facility} className="tag">
-                  {facility}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="slip-side">
-            <p className="slip-price">
-              <span className="fig">{formatCurrency(active.price)}</span>
-              <span className="slip-unit">per bulan</span>
-            </p>
-            <div className="slip-actions">
-              <a className="btn btn-fill" href={waLink(active.contact, active.name)} target="_blank" rel="noreferrer">
-                <IconChat /> Hubungi
-              </a>
-              <Link className="btn btn-line" href={`/detail/${active.id}`}>
-                Detail <IconArrow />
-              </Link>
-              <button
-                type="button"
-                className="btn btn-line btn-save"
-                aria-pressed={isSaved}
-                onClick={() => toggleSaved(active.id)}
-              >
-                {isSaved ? <IconCheck /> : <IconHeart />}
-                {isSaved ? 'Tersimpan' : 'Simpan'}
-              </button>
-            </div>
-          </div>
-        </aside>
+        <Slip
+          className="slip slip--wide"
+          innerRef={slipRef}
+          active={active}
+          activeIndex={activeIndex}
+          share={share}
+          pay={pay}
+          isSaved={isSaved}
+          onSave={() => toggleSaved(active.id)}
+        />
       </div>
 
       <section className="roster" aria-label="Daftar kos">
@@ -182,6 +157,71 @@ export default function HomePage() {
         <p className="roster-note">Harga dan kontak per 10 Des 2026, data contoh.</p>
       </section>
     </>
+  );
+}
+
+type SlipProps = {
+  className: string;
+  innerRef: Ref<HTMLElement>;
+  active: Kos;
+  activeIndex: number;
+  share: number | null;
+  pay: number | null;
+  isSaved: boolean;
+  onSave: () => void;
+};
+
+function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, onSave }: SlipProps) {
+  return (
+<aside className={className} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
+      <img className="slip-photo" src={roomPhoto(activeIndex)} alt="" width={160} height={120} />
+      <div className="slip-main">
+        <p className="slip-key">
+          Kos {roomNumber(activeIndex)} · {kosTypeLabel[active.type]} · <IconStar />{' '}
+          <span className="num">{formatRating(active.rating)}</span>
+        </p>
+        <h2 className="slip-name">{active.name}</h2>
+        <p className="slip-meta">
+          {active.address}. <span className="num">{formatDistance(active.distance_km)}</span> dari stasiun terdekat.
+        </p>
+        {share !== null && pay ? (
+          <p className="slip-fit" data-fit={fitOf(share)}>
+            Sewa ini <span className="num">{share}%</span> gajimu, {fitWord[fitOf(share)]}. Sisa{' '}
+            <span className="num">{formatCurrency(Math.max(pay - active.price, 0))}</span> per bulan untuk hidup.
+          </p>
+        ) : null}
+        <ul className="tags" aria-label="Fasilitas">
+          {active.facilities.map((facility) => (
+            <li key={facility} className="tag">
+              {facility}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="slip-side">
+        <p className="slip-price">
+          <span className="fig">{formatCurrency(active.price)}</span>
+          <span className="slip-unit">per bulan</span>
+        </p>
+        <div className="slip-actions">
+          <a className="btn btn-fill" href={waLink(active.contact, active.name)} target="_blank" rel="noreferrer">
+            <IconChat /> Hubungi
+          </a>
+          <Link className="btn btn-line" href={`/detail/${active.id}`}>
+            Detail <IconArrow />
+          </Link>
+          <button
+            type="button"
+            className="btn btn-line btn-save"
+            aria-pressed={isSaved}
+            onClick={onSave}
+          >
+            {isSaved ? <IconCheck /> : <IconHeart />}
+            {isSaved ? 'Tersimpan' : 'Simpan'}
+          </button>
+        </div>
+      </div>
+    </aside>
   );
 }
 

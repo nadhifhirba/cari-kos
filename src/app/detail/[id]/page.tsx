@@ -122,6 +122,14 @@ export default function DetailPage() {
               <dd className="fig">{item.contact}</dd>
             </div>
           </dl>
+          <div className="contact-row">
+            <a className="btn btn-fill" href={waLink(item.contact, item.name)} target="_blank" rel="noreferrer">
+              <IconChat /> Hubungi pemilik
+            </a>
+            <a className="btn btn-line" href={`tel:+62${item.contact.replace(/^0/, '')}`}>
+              <IconPhone /> Telepon
+            </a>
+          </div>
         </section>
       </div>
 

@@ -420,3 +420,20 @@ html:has(.contact-bar) { scroll-padding-bottom: 96px; }
 .solo { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; align-items: start; }
 @media (max-width: 700px) { .solo { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 @media (max-width: 900px) { .hall-text { flex: none; width: 100%; } }
+
+.slip--inline { display: none; }
+.contact-row { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
+.contact-row .btn { flex: 1 1 180px; }
+@media (min-width: 901px) {
+  .contact-bar { display: none; }
+  .sheet:has(> .contact-bar) > .block:last-of-type { padding-bottom: 0; }
+  html:has(.contact-bar) { scroll-padding-bottom: 0; }
+}
+@media (max-width: 900px) {
+  .contact-row { display: none; }
+}
+@media (max-width: 700px) {
+  .slip--wide { display: none; }
+  .slip--inline { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 0 8px; }
+  .slip--inline .slip-photo { display: none; }
+}
