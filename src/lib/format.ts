@@ -6,7 +6,9 @@ export const formatCurrency = (value: number) =>
 export const formatDistance = (value: number) => `${value.toFixed(1).replace('.', ',')}${NBSP}km`;
 
 export const formatRating = (value: number) =>
-  new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(value);
+  new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    Math.floor(value * 10 + 1e-6) / 10
+  );
 
 export const pricePerYear = (value: number) => value * 12;
 

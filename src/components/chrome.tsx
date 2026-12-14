@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { IconHeart, IconPlan, IconSliders } from '@/components/icons';
+import { Mark, Wordmark } from '@/components/logo';
 import { useKosStore } from '@/lib/store';
 
 const links = [
@@ -29,12 +30,9 @@ export default function Chrome({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="strip">
-        <Link href="/" className="wordmark">
-          <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" focusable="false">
-            <path d="M3 19V1M17 19V1" />
-            <path d="M3 7h9a5 5 0 0 1 5 5" />
-          </svg>
-          Lorong
+        <Link href="/" className="wordmark" aria-label="Lorong, ke denah">
+          <Mark />
+          <Wordmark />
         </Link>
         <nav className="dock" aria-label="Halaman utama" data-detail={onDetail}>
           {links.map(({ href, label, Icon }) => {

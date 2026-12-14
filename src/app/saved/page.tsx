@@ -15,6 +15,7 @@ import {
   roomNumber
 } from '@/lib/format';
 import { type Kos, useKosStore } from '@/lib/store';
+import { Mark } from '@/components/logo';
 
 type Row = {
   label: string;
@@ -137,6 +138,7 @@ export default function SavedPage() {
 
         {savedKos.length === 0 ? (
           <div className="empty">
+            <Mark className="empty-mark" />
             <p className="h-mid">Belum ada kos yang ditandai</p>
             <p className="body-copy">
               Dari denah, pilih satu pintu lalu tekan Simpan. Kosnya muncul di sini berdampingan dengan harga dan

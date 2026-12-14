@@ -93,6 +93,18 @@ export default function HomePage() {
   return (
     <>
       <div className="field">
+        <figure className="hall-art">
+          <img
+            src="/hero-1600.webp"
+            srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
+            sizes="(min-width: 1180px) 420px, 145vw"
+            width={1600}
+            height={900}
+            loading="eager"
+            decoding="async"
+            alt="Lorong kos dengan deretan pintu kayu merah bata, satu pintu terbuka dan cahaya jatuh ke lantai papan."
+          />
+        </figure>
         <section className="plan" aria-label="Denah Lorong">
           <div className="hall-copy">
             <h1 className="title">Lorong</h1>
@@ -173,8 +185,11 @@ type SlipProps = {
 
 function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, onSave }: SlipProps) {
   return (
-<aside className={className} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
-      <img className="slip-photo" src={roomPhoto(activeIndex)} alt="" width={160} height={120} />
+    <aside className={className} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
+      <figure className="slip-photo">
+        <img src={roomPhoto(activeIndex)} alt="" width={160} height={120} />
+        <figcaption>Foto contoh</figcaption>
+      </figure>
       <div className="slip-main">
         <p className="slip-key">
           Kos {roomNumber(activeIndex)} · {kosTypeLabel[active.type]} · <IconStar />{' '}
@@ -332,11 +347,13 @@ function PayGauge() {
         />
       </div>
       <p id="gaji-pesan" className="gauge-msg" data-state={touched && error ? 'error' : 'ok'}>
-        {touched && error
-          ? error
-          : pay
-            ? 'Angka di pintu: bagian gaji untuk sewa. Pintu bergaris lebih dari 40%.'
-            : 'Isi gajimu, tiap pintu menunjukkan bagian gaji yang habis untuk sewanya.'}
+        <span>
+          {touched && error
+            ? error
+            : pay
+              ? 'Angka di pintu: bagian gaji untuk sewa. Pintu bergaris lebih dari 40%.'
+              : 'Isi gajimu, tiap pintu menunjukkan bagian gaji yang habis untuk sewanya.'}
+        </span>
       </p>
     </div>
   );

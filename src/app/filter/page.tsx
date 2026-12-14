@@ -13,6 +13,7 @@ import {
   useKosStore
 } from '@/lib/store';
 import { formatCurrency, formatDistance, formatRating, groupDigits, readDigits, roomNumber } from '@/lib/format';
+import { Mark } from '@/components/logo';
 
 const typeOptions: TypeOption[] = ['all', 'putra', 'putri', 'campur'];
 const PRICE_CEILING = 20000000;
@@ -219,6 +220,7 @@ export default function FilterPage() {
             <p className="results-wait">Daftar kos muncul setelah harga maksimal diperbaiki.</p>
           ) : filtered.length === 0 ? (
             <div className="empty">
+              <Mark className="empty-mark" />
               <p className="h-mid">Tidak ada kos</p>
               <p className="body-copy">
                 Tidak ada kos yang lolos semua syarat ini. Naikkan harga atau kurangi fasilitas wajib.

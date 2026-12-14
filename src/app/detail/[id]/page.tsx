@@ -14,7 +14,6 @@ import {
   pricePerYear,
   rentShare,
   roomNumber,
-  roomPhoto,
   waLink
 } from '@/lib/format';
 import { kosTypeLabel, useKosStore } from '@/lib/store';
@@ -75,14 +74,10 @@ export default function DetailPage() {
 
       <div className="detail-grid">
         <div className="stack">
-        <figure className="figure">
-          <img className="photo" src={roomPhoto(index)} alt="Foto contoh suasana kamar kos" width={1200} height={900} />
-          <figcaption>Foto contoh suasana kamar kos, bukan foto kamar ini.</figcaption>
-        </figure>
-        <figure className="figure">
-          <RoomDrawing kode={item.id} facilities={item.facilities} label={`Denah ${item.name}`} />
-          <figcaption>Denah kamar di kos {number}. Ukuran perkiraan, cek langsung saat survei.</figcaption>
-        </figure>
+          <figure className="figure figure-hero">
+            <RoomDrawing kode={item.id} facilities={item.facilities} label={`Denah ${item.name}`} />
+            <figcaption>Denah kamar di kos {number}. Ukuran perkiraan, cek langsung saat survei. Foto kamar belum ada.</figcaption>
+          </figure>
         </div>
 
         <section className="spec" aria-label="Rincian kamar">
@@ -147,23 +142,6 @@ export default function DetailPage() {
       <section className="block">
         <h2 className="h-sec">Catatan pemilik</h2>
         <p className="body-copy">{item.description}</p>
-      </section>
-
-      <section className="block">
-        <h2 className="h-sec">Tata letak lain</h2>
-        <div className="figure-row">
-          {item.photos.map((photo, photoIndex) => (
-            <figure className="figure" key={photo}>
-              <RoomDrawing
-                kode={item.id}
-                variant={photoIndex + 1}
-                facilities={item.facilities}
-                label={`Tata letak alternatif ${photoIndex + 1} untuk ${item.name}`}
-              />
-              <figcaption>Tata letak alternatif {photoIndex + 1}</figcaption>
-            </figure>
-          ))}
-        </div>
       </section>
 
       <div className="contact-bar">
