@@ -43,6 +43,14 @@ export function IconArrow({ className }: IconProps) {
   );
 }
 
+export function IconClear({ className }: IconProps) {
+  return (
+    <svg {...base} className={className} aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
 export function IconBack({ className }: IconProps) {
   return (
     <svg {...base} className={className} aria-hidden="true" focusable="false">

@@ -268,6 +268,12 @@ const filterDefaults = {
   facilities: [] as string[]
 };
 
+export const activeFilterCount = (state: Pick<FilterStore, 'priceText' | 'type' | 'maxDistance' | 'facilities'>) =>
+  state.facilities.length +
+  (state.type === 'all' ? 0 : 1) +
+  (Number(state.priceText.replace(/\D/g, '')) !== DEFAULT_PRICE ? 1 : 0) +
+  (state.maxDistance !== DEFAULT_DISTANCE ? 1 : 0);
+
 export const useFilterStore = create<FilterStore>()((set) => ({
   ...filterDefaults,
   set: (patch) => set(patch),

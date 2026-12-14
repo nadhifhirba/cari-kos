@@ -2,20 +2,21 @@
 
 import Link from 'next/link';
 import { Fragment, type Ref, useEffect, useMemo, useRef, useState } from 'react';
-import { DoorSwing, IconArrow, IconChat, IconCheck, IconHeart, IconStar } from '@/components/icons';
+import { DoorSwing, IconArrow, IconChat, IconCheck, IconClear, IconHeart, IconStar } from '@/components/icons';
+import RoomDrawing, { roomSize } from '@/components/room-drawing';
 import {
   type Fit,
   fitOf,
   fitWord,
   formatCurrency,
   formatDistance,
+  formatMetre,
   formatRating,
   groupDigits,
   hasMoneyWords,
   parseMoney,
   rentShare,
   roomNumber,
-  roomPhoto,
   waLink
 } from '@/lib/format';
 import { Kos, kosTypeLabel, useKosStore } from '@/lib/store';
@@ -184,11 +185,14 @@ type SlipProps = {
 };
 
 function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, onSave }: SlipProps) {
+  const size = roomSize(active.id);
   return (
     <aside className={className} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
-      <figure className="slip-photo">
-        <img src={roomPhoto(activeIndex)} alt="" width={160} height={120} />
-        <figcaption>Foto contoh</figcaption>
+      <figure className="slip-plan" key={active.id}>
+        <RoomDrawing kode={active.id} facilities={active.facilities} label={`Denah kamar ${active.name}`} />
+        <figcaption>
+          Denah kamar <span className="num">{formatMetre(size.w)} × {formatMetre(size.d)} m</span>
+        </figcaption>
       </figure>
       <div className="slip-main">
         <p className="slip-key">
@@ -284,9 +288,11 @@ function Door({ item, index, row, selected, saved, share, onPick }: DoorProps) {
 function PayGauge() {
   const pay = useKosStore((state) => state.pay);
   const setPay = useKosStore((state) => state.setPay);
+  const kosList = useKosStore((state) => state.kos);
   const [text, setText] = useState('');
   const [touched, setTouched] = useState(false);
   const freshFocus = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setText((current) => (parseMoney(current) === pay ? current : pay ? groupDigits(String(pay)) : ''));
@@ -309,10 +315,14 @@ function PayGauge() {
     else if (amount !== null && amount >= PAY_FLOOR) setPay(amount);
   };
 
+  const light = pay ? kosList.filter((item) => fitOf(rentShare(item.price, pay)) === 'ok').length : 0;
+  const heavy = pay ? kosList.filter((item) => fitOf(rentShare(item.price, pay)) === 'heavy').length : 0;
+
   return (
     <div className="gauge">
       <label className="gauge-label" htmlFor="gaji">
         Gaji bersih per bulan
+        <span className="gauge-hint">Dipakai untuk menghitung bagian gaji yang habis untuk sewa</span>
       </label>
       <div className="gauge-field">
         <span className="gauge-unit" aria-hidden="true">
@@ -320,6 +330,7 @@ function PayGauge() {
         </span>
         <input
           id="gaji"
+          ref={inputRef}
           className="gauge-input fig"
           inputMode="text"
           autoComplete="off"
@@ -345,15 +356,32 @@ function PayGauge() {
             if (value !== null && value >= PAY_FLOOR) setText(groupDigits(String(value)));
           }}
         />
+        {text !== '' ? (
+          <button
+            type="button"
+            className="field-clear"
+            aria-label="Hapus gaji"
+            onClick={() => {
+              commit('');
+              setTouched(false);
+              inputRef.current?.focus();
+            }}
+          >
+            <IconClear />
+          </button>
+        ) : null}
       </div>
-      <p id="gaji-pesan" className="gauge-msg" data-state={touched && error ? 'error' : 'ok'}>
-        <span>
-          {touched && error
-            ? error
-            : pay
-              ? 'Angka di pintu: bagian gaji untuk sewa. Pintu bergaris lebih dari 40%.'
-              : 'Isi gajimu, tiap pintu menunjukkan bagian gaji yang habis untuk sewanya.'}
-        </span>
+      <p id="gaji-pesan" className="gauge-msg" data-state={touched && error ? 'error' : 'ok'} aria-live="polite">
+        {touched && error ? (
+          <span className="gauge-error">{error}</span>
+        ) : pay ? (
+          <>
+            <span className="num">{light}</span> dari <span className="num">{kosList.length}</span> pintu makan 30% gaji
+            atau kurang. <span className="num">{heavy}</span> pintu bergaris, lebih dari 40%.
+          </>
+        ) : (
+          'Isi gajimu, tiap pintu lalu menunjukkan bagian gaji yang habis untuk sewanya.'
+        )}
       </p>
     </div>
   );

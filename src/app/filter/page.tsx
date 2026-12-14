@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { useMemo, useRef } from 'react';
-import { IconArrow } from '@/components/icons';
+import { IconArrow, IconClear } from '@/components/icons';
 import {
-  DEFAULT_DISTANCE,
-  DEFAULT_PRICE,
+  activeFilterCount,
   facilitiesCatalog,
   kosTypeLabel,
   type TypeOption,
@@ -35,6 +34,7 @@ export default function FilterPage() {
   const setFilter = useFilterStore((state) => state.set);
   const reset = useFilterStore((state) => state.reset);
   const freshFocus = useRef(false);
+  const priceRef = useRef<HTMLInputElement>(null);
 
   const error = priceError(priceText);
   const maxPrice = error ? null : readDigits(priceText);
@@ -60,27 +60,12 @@ export default function FilterPage() {
   const cheapest = Math.min(...kos.map((item) => item.price));
   const belowAll = maxPrice !== null && maxPrice < cheapest;
 
-  const priceChanged = maxPrice !== DEFAULT_PRICE;
-  const activeCount =
-    selectedFacilities.length +
-    (type === 'all' ? 0 : 1) +
-    (priceChanged ? 1 : 0) +
-    (maxDistance !== DEFAULT_DISTANCE ? 1 : 0);
+  const activeCount = activeFilterCount({ priceText, type, maxDistance, facilities: selectedFacilities });
 
   return (
     <div className="sheet">
       <h1 className="display-md">Filter kos</h1>
       <p className="lede">Atur harga, tipe, jarak, dan fasilitas; daftar menyusut tiap syarat.</p>
-
-      <p className="count-sticky" aria-live="polite">
-        <span>
-          <span className="num">{error ? '–' : filtered.length}</span> dari <span className="num">{kos.length}</span> kos
-          cocok
-        </span>
-        <a href={error ? '#harga' : '#hasil'} className="btn-text-link">
-          {error ? 'Perbaiki harga' : 'Lihat hasil'}
-        </a>
-      </p>
 
       <div className="filter-grid">
         <section className="controls" aria-label="Penyaring kos">
@@ -94,6 +79,7 @@ export default function FilterPage() {
               </span>
               <input
                 id="harga"
+                ref={priceRef}
                 className="field-input fig"
                 inputMode="numeric"
                 autoComplete="off"
@@ -113,6 +99,19 @@ export default function FilterPage() {
                   setFilter({ priceText: groupDigits(event.target.value) });
                 }}
               />
+              {priceText !== '' ? (
+                <button
+                  type="button"
+                  className="field-clear"
+                  aria-label="Hapus harga"
+                  onClick={() => {
+                    setFilter({ priceText: '' });
+                    priceRef.current?.focus();
+                  }}
+                >
+                  <IconClear />
+                </button>
+              ) : null}
             </div>
             <p id="harga-pesan" className="field-msg" data-state={error || belowAll ? 'error' : 'ok'}>
               {error ??
@@ -250,6 +249,31 @@ export default function FilterPage() {
             </ol>
           )}
         </section>
+      </div>
+
+      <div className="results-bar" aria-live="polite">
+        <p>
+          {error ? (
+            'Harga belum terbaca'
+          ) : (
+            <>
+              <span className="num">{filtered.length}</span> dari <span className="num">{kos.length}</span> kos cocok
+            </>
+          )}
+        </p>
+        {error ? (
+          <a href="#harga" className="btn btn-fill" onClick={() => priceRef.current?.focus()}>
+            Perbaiki harga
+          </a>
+        ) : filtered.length === 0 ? (
+          <button type="button" className="btn btn-fill" onClick={reset}>
+            Atur ulang syarat
+          </button>
+        ) : (
+          <a href="#hasil" className="btn btn-fill">
+            Lihat {filtered.length} kos <IconArrow />
+          </a>
+        )}
       </div>
     </div>
   );

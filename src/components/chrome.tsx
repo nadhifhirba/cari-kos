@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { IconHeart, IconPlan, IconSliders } from '@/components/icons';
 import { Mark, Wordmark } from '@/components/logo';
-import { useKosStore } from '@/lib/store';
+import { activeFilterCount, useFilterStore, useKosStore } from '@/lib/store';
 
 const links = [
   { href: '/', label: 'Denah', Icon: IconPlan },
@@ -16,7 +16,7 @@ const links = [
 export default function Chrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const savedCount = useKosStore((state) => state.saved.length);
-  const onDetail = pathname.startsWith('/detail');
+  const filterCount = useFilterStore(activeFilterCount);
 
   useEffect(() => {
     useKosStore.persist.rehydrate();
@@ -34,13 +34,18 @@ export default function Chrome({ children }: { children: ReactNode }) {
           <Mark />
           <Wordmark />
         </Link>
-        <nav className="dock" aria-label="Halaman utama" data-detail={onDetail}>
+        <nav className="dock" aria-label="Halaman utama">
           {links.map(({ href, label, Icon }) => {
             const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
             return (
               <Link key={href} href={href} aria-current={active ? 'page' : undefined}>
                 <Icon />
                 {label}
+                {href === '/filter' && filterCount > 0 ? (
+                  <span className="dock-count dock-count--line num" aria-label={`${filterCount} syarat aktif`}>
+                    {filterCount}
+                  </span>
+                ) : null}
                 {href === '/saved' && savedCount > 0 ? (
                   <span className="dock-count num" aria-label={`${savedCount} tersimpan`}>
                     {savedCount}
