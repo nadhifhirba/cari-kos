@@ -1,5 +1,5 @@
 // Bump VERSION whenever icons or the offline page change; they are cached until it moves.
-const VERSION = 'cari-kos-v3';
+const VERSION = 'cari-kos-v4';
 const SHELL = ['/', '/offline'];
 
 self.addEventListener('install', (event) => {
