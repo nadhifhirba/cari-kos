@@ -3,15 +3,14 @@
 import Link from 'next/link';
 import { Fragment, type Ref, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorSwing, IconArrow, IconChat, IconCheck, IconClear, IconHeart, IconStar } from '@/components/icons';
-import RoomDrawing, { roomSize } from '@/components/room-drawing';
 import {
   type Fit,
   fitOf,
   fitWord,
   formatCurrency,
   formatDistance,
-  formatMetre,
   formatRating,
+  formatWords,
   groupDigits,
   hasMoneyWords,
   parseMoney,
@@ -97,12 +96,11 @@ export default function HomePage() {
       <div className="field">
         <section className="plan" aria-label="Denah Lorong">
           <div className="hall-copy">
-            <h1 className="title">Lorong</h1>
+            <h1 className="title">
+              <span className="num">{kosList.length}</span> kos, Rp {formatWords(cheapest)} sampai {formatWords(priciest)}
+            </h1>
             <div className="hall-text">
-              <p className="stat">
-                <span className="num">{kosList.length}</span> pintu kos, sewa {formatCurrency(cheapest)} sampai{' '}
-                {formatCurrency(priciest)} per bulan. Ketuk pintu untuk membuka kosnya.
-              </p>
+              <p className="stat">Harga sewa per bulan. Ketuk pintu untuk membuka kosnya.</p>
               <PayGauge />
             </div>
           </div>
@@ -174,21 +172,12 @@ type SlipProps = {
 };
 
 function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, onSave }: SlipProps) {
-  const size = roomSize(active.id);
   return (
     <aside className={className} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
-      <div className="slip-media" key={active.id}>
-        <figure className="slip-photo">
-          <img src={roomPhoto(activeIndex)} alt={`Foto contoh kamar ${active.name}`} width={1200} height={900} />
-          <figcaption>Foto contoh</figcaption>
-        </figure>
-        <figure className="slip-plan">
-          <RoomDrawing kode={active.id} facilities={active.facilities} label={`Denah kamar ${active.name}`} />
-          <figcaption>
-            Denah <span className="num">{formatMetre(size.w)} × {formatMetre(size.d)} m</span>
-          </figcaption>
-        </figure>
-      </div>
+      <figure className="slip-photo" key={active.id}>
+        <img src={roomPhoto(activeIndex)} alt={`Foto contoh kamar ${active.name}`} width={1200} height={900} />
+        <figcaption>Foto contoh</figcaption>
+      </figure>
       <div className="slip-main">
         <p className="slip-key">
           Kos {roomNumber(activeIndex)} · {kosTypeLabel[active.type]} · <IconStar />{' '}
@@ -294,14 +283,17 @@ function PayGauge() {
   }, [pay]);
 
   const value = parseMoney(text);
+  const halfTyped = /^\s*(rp)?\s*\d+(?:[.,]\d+)*\s*(r|ri|rib|j|ju|jut)?\s*$/i.test(text);
+  const unreadable = text.trim() !== '' && value === null && (touched || !halfTyped);
   const error =
     text === ''
       ? null
-      : value === null
-        ? 'Tulis angka saja, atau pakai rb dan jt, contoh 6jt atau 6.500.000.'
-        : value < PAY_FLOOR
+      : unreadable
+        ? 'Tulis angka, contoh 6.000.000 atau 6jt.'
+        : value !== null && value < PAY_FLOOR
           ? `Gaji bersih per bulan minimal ${formatCurrency(PAY_FLOOR)}. Terbaca ${formatCurrency(value)}.`
           : null;
+  const showError = error !== null && (touched || unreadable);
 
   const commit = (next: string) => {
     setText(next);
@@ -331,7 +323,7 @@ function PayGauge() {
           autoComplete="off"
           placeholder="contoh 6.000.000 atau 6jt"
           value={text}
-          aria-invalid={touched && error !== null}
+          aria-invalid={showError}
           aria-describedby="gaji-pesan"
           onFocus={(event) => {
             freshFocus.current = true;
@@ -366,8 +358,8 @@ function PayGauge() {
           </button>
         ) : null}
       </div>
-      <p id="gaji-pesan" className="gauge-msg" data-state={touched && error ? 'error' : 'ok'} aria-live="polite">
-        {touched && error ? (
+      <p id="gaji-pesan" className="gauge-msg" data-state={showError ? 'error' : 'ok'} aria-live="polite">
+        {showError ? (
           <span className="gauge-error">{error}</span>
         ) : pay ? (
           <>

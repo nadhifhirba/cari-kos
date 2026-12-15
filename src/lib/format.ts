@@ -20,6 +20,11 @@ export const waLink = (phone: string, name: string) =>
 export const formatShort = (value: number) =>
   `Rp${NBSP}${(value / 1000000).toFixed(2).replace(/0$/, '').replace('.', ',')}${NBSP}jt`;
 
+export const formatWords = (value: number) => {
+  const digits = (n: number) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(n);
+  return value >= 1e6 ? `${digits(value / 1e6)}${NBSP}juta` : `${digits(value / 1e3)}${NBSP}ribu`;
+};
+
 export const roomNumber = (index: number) => String(index + 1).padStart(2, '0');
 
 export const roomPhoto = (index: number) => `/photos/kos-${index % 2 === 0 ? 1 : 3}.webp`;
