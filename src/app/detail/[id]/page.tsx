@@ -10,6 +10,7 @@ import {
   formatCurrency,
   formatDistance,
   formatMetre,
+  roomPhoto,
   formatRating,
   pricePerYear,
   rentShare,
@@ -75,8 +76,12 @@ export default function DetailPage() {
       <div className="detail-grid">
         <div className="stack">
           <figure className="figure figure-hero">
+            <img className="photo" src={roomPhoto(index)} alt={`Foto contoh kamar ${item.name}`} width={1200} height={900} />
+            <figcaption>Foto contoh suasana kamar kos, bukan foto kamar ini.</figcaption>
+          </figure>
+          <figure className="figure figure-plan">
             <RoomDrawing kode={item.id} facilities={item.facilities} label={`Denah ${item.name}`} />
-            <figcaption>Denah kamar di kos {number}. Ukuran perkiraan, cek langsung saat survei. Foto kamar belum ada.</figcaption>
+            <figcaption>Denah kamar di kos {number}. Ukuran perkiraan, cek langsung saat survei.</figcaption>
           </figure>
         </div>
 

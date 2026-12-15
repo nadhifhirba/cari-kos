@@ -17,6 +17,7 @@ import {
   parseMoney,
   rentShare,
   roomNumber,
+  roomPhoto,
   waLink
 } from '@/lib/format';
 import { Kos, kosTypeLabel, useKosStore } from '@/lib/store';
@@ -94,18 +95,6 @@ export default function HomePage() {
   return (
     <>
       <div className="field">
-        <figure className="hall-art">
-          <img
-            src="/hero-1600.webp"
-            srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
-            sizes="(min-width: 1180px) 420px, 145vw"
-            width={1600}
-            height={900}
-            loading="eager"
-            decoding="async"
-            alt="Lorong kos dengan deretan pintu kayu merah bata, satu pintu terbuka dan cahaya jatuh ke lantai papan."
-          />
-        </figure>
         <section className="plan" aria-label="Denah Lorong">
           <div className="hall-copy">
             <h1 className="title">Lorong</h1>
@@ -188,12 +177,18 @@ function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, o
   const size = roomSize(active.id);
   return (
     <aside className={className} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
-      <figure className="slip-plan" key={active.id}>
-        <RoomDrawing kode={active.id} facilities={active.facilities} label={`Denah kamar ${active.name}`} />
-        <figcaption>
-          Denah kamar <span className="num">{formatMetre(size.w)} × {formatMetre(size.d)} m</span>
-        </figcaption>
-      </figure>
+      <div className="slip-media" key={active.id}>
+        <figure className="slip-photo">
+          <img src={roomPhoto(activeIndex)} alt={`Foto contoh kamar ${active.name}`} width={1200} height={900} />
+          <figcaption>Foto contoh</figcaption>
+        </figure>
+        <figure className="slip-plan">
+          <RoomDrawing kode={active.id} facilities={active.facilities} label={`Denah kamar ${active.name}`} />
+          <figcaption>
+            Denah <span className="num">{formatMetre(size.w)} × {formatMetre(size.d)} m</span>
+          </figcaption>
+        </figure>
+      </div>
       <div className="slip-main">
         <p className="slip-key">
           Kos {roomNumber(activeIndex)} · {kosTypeLabel[active.type]} · <IconStar />{' '}

@@ -163,7 +163,7 @@ main { outline: none; }
 .slip {
   margin-top: 20px; background: var(--ink); color: var(--plaster);
   padding: 20px 24px;
-  display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 8px 32px; align-items: center;
+  display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; gap: 8px 32px; align-items: center;
 }
 .slip-no { font-family: var(--font-mono); font-size: 64px; line-height: 0.9; font-weight: 500; opacity: 0.7; }
 .slip-key { font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -361,12 +361,16 @@ html:has(.contact-bar) { scroll-padding-bottom: 96px; }
 
 .lede svg, .slip-key svg { width: 18px; height: 18px; vertical-align: -3px; display: inline-block; }
 
-.slip-plan { margin: 0; width: 160px; background: var(--plaster); color: var(--ink); padding: 6px 6px 0; align-self: stretch; display: grid; align-content: space-between; }
+.slip-media { display: grid; gap: 8px; width: 220px; align-self: start; }
+.slip-photo { margin: 0; position: relative; }
+.slip-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--plaster); }
+.slip-photo figcaption { position: absolute; left: 0; bottom: 0; font-size: 13px; font-weight: 700; padding: 2px 8px; background: var(--ink); color: var(--plaster); }
+.slip-plan { margin: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; background: var(--plaster); color: var(--ink); padding: 4px 10px 4px 4px; }
 .slip-plan .room-dwg { width: 100%; }
-.slip-plan figcaption { font-size: 14px; padding: 4px 4px 6px; border-top: 1px solid var(--rule); }
+.slip-plan figcaption { font-size: 14px; }
 .photo { width: 100%; height: auto; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
 .stack { display: grid; gap: 16px; }
-@media (max-width: 900px) { .slip-plan { width: min(100%, 360px); } }
+@media (max-width: 900px) { .slip-media { width: min(100%, 420px); } }
 
 .hall-copy { flex-wrap: wrap; }
 .hall-text { display: grid; gap: 16px; min-width: 0; flex: 1 1 320px; }
@@ -428,7 +432,7 @@ html:has(.contact-bar) { scroll-padding-bottom: 96px; }
     position: sticky; top: 16px; margin-top: 0;
     grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 16px 20px; align-items: start;
   }
-  .slip-plan { width: 100%; }
+  .slip-media { width: 100%; }
   .slip-side { justify-items: stretch; }
   .slip-price { text-align: left; }
   .slip-actions { display: grid; grid-template-columns: 1fr 1fr; justify-content: stretch; }
@@ -438,6 +442,7 @@ html:has(.contact-bar) { scroll-padding-bottom: 96px; }
   .detail-grid .stack { display: contents; }
   .detail-grid .spec { order: 1; }
   .detail-grid .stack > .figure-hero { order: 0; }
+  .detail-grid .stack > .figure-plan { order: 2; }
 }
 .btn-fit { justify-self: start; min-height: 44px; }
 .solo { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -501,47 +506,25 @@ body {
 .offline-retry:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
 .figure-hero { margin: 0; }
+.figure-plan { margin: 0; max-width: 420px; }
 
 .empty-mark { display: block; width: 40px; height: 40px; }
 
-.hall-art {
-  position: relative;
-  margin: 0;
-  aspect-ratio: 2 / 1;
-  overflow: hidden;
-  background: #f8f4ec;
-}
-.hall-art img {
-  position: absolute;
-  left: -40.3%;
-  top: 0;
-  width: 143.9%;
-  max-width: none;
-  height: auto;
-  margin-top: -8.1%;
-}
-@media (max-width: 1179px) {
-  .hall-art { margin: 8px 0 0; aspect-ratio: 3 / 1; }
-  .hall-art img { left: -48%; width: 150%; margin-top: -26%; }
-}
 @media (min-width: 1180px) {
-  .field { grid-template-rows: auto 1fr; }
-  .field > .plan { grid-column: 1; grid-row: 1 / 3; }
-  .hall-art { grid-column: 2; grid-row: 1; aspect-ratio: 16 / 10; margin-bottom: 16px; }
-  .hall-art img { left: -25.8%; width: 129%; margin-top: -2.9%; }
-  .field > .slip--wide { grid-column: 2; grid-row: 2; }
+  .field > .plan { grid-column: 1; grid-row: 1; }
+  .field > .slip--wide { grid-column: 2; grid-row: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .slip-plan .dwg-wall { stroke-dasharray: 1000; animation: plan-draw 650ms cubic-bezier(0.6, 0, 0.2, 1) 180ms both; }
   .slip-plan :is(.dwg-furniture, .dwg-dim, .dwg-glass, .dwg-door, .dwg-gap) { animation: plan-fill 320ms ease-out 640ms both; }
   .slip-plan figcaption { animation: plan-fill 320ms ease-out 760ms both; }
-  .hall-art img { animation: hall-in 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both; }
+  .slip-photo img { animation: photo-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .slip--inline { animation: slip-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 }
-@keyframes hall-in {
-  from { opacity: 0; transform: translateX(-16px); }
-  to { opacity: 1; transform: none; }
+@keyframes photo-in {
+  from { transform: translateY(6px); }
+  to { transform: none; }
 }
 @keyframes slip-in {
   from { opacity: 0; transform: translateY(-6px); }

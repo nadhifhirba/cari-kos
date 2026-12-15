@@ -22,7 +22,7 @@ export const formatShort = (value: number) =>
 
 export const roomNumber = (index: number) => String(index + 1).padStart(2, '0');
 
-export const roomPhoto = (index: number) => `/photos/kos-${(index % 3) + 1}.webp`;
+export const roomPhoto = (index: number) => `/photos/kos-${index % 2 === 0 ? 1 : 3}.webp`;
 
 export const groupDigits = (raw: string) => {
   const digits = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
