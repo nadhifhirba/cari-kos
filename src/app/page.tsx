@@ -13,6 +13,7 @@ import {
   formatWords,
   groupDigits,
   hasMoneyWords,
+  isHalfTypedWords,
   parseMoney,
   rentShare,
   roomNumber,
@@ -33,6 +34,7 @@ export default function HomePage() {
 
   const [activeId, setActiveId] = useState<string>(kosList[0].id);
   const [sortBy, setSortBy] = useState<SortKey>('harga');
+  const [inlineOpen, setInlineOpen] = useState(true);
   const picked = useRef(false);
   const slipRef = useRef<HTMLElement>(null);
   const inlineRef = useRef<HTMLElement>(null);
@@ -40,6 +42,7 @@ export default function HomePage() {
   const pick = (id: string) => {
     picked.current = true;
     setActiveId(id);
+    setInlineOpen(true);
   };
 
   useEffect(() => {
@@ -76,7 +79,7 @@ export default function HomePage() {
           share={pay ? rentShare(item.price, pay) : null}
           onPick={pick}
         />
-        {active.id === item.id ? (
+        {active.id === item.id && inlineOpen ? (
           <Slip
             className="slip slip--inline"
             innerRef={inlineRef}
@@ -86,6 +89,7 @@ export default function HomePage() {
             pay={pay}
             isSaved={isSaved}
             onSave={() => toggleSaved(active.id)}
+            onClose={() => setInlineOpen(false)}
           />
         ) : null}
       </Fragment>
@@ -100,11 +104,21 @@ export default function HomePage() {
               <span className="num">{kosList.length}</span> kos, Rp {formatWords(cheapest)} sampai {formatWords(priciest)}
             </h1>
             <div className="hall-text">
-              <p className="stat">Harga sewa per bulan. Ketuk pintu untuk membuka kosnya.</p>
+              <p className="stat">Harga sewa per bulan. Isi gajimu dulu, lalu ketuk pintu untuk membuka kosnya.</p>
               <PayGauge />
             </div>
           </div>
           <div className="doors doors-top">{renderDoors(0, 5, 'top')}</div>
+          <p className="corridor">
+            {pay ? (
+              <>
+                <span className="corridor-key" aria-hidden="true" />
+                garis = lebih dari 40% gaji
+              </>
+            ) : (
+              'Ketuk pintu untuk membuka kosnya.'
+            )}
+          </p>
           <div className="doors doors-bottom">{renderDoors(5, 10, 'bottom')}</div>
         </section>
 
@@ -169,11 +183,17 @@ type SlipProps = {
   pay: number | null;
   isSaved: boolean;
   onSave: () => void;
+  onClose?: () => void;
 };
 
-function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, onSave }: SlipProps) {
+function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, onSave, onClose }: SlipProps) {
   return (
     <aside className={className} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
+      {onClose ? (
+        <button type="button" className="slip-close" onClick={onClose}>
+          Tutup <IconClear />
+        </button>
+      ) : null}
       <figure className="slip-photo" key={active.id}>
         <img src={roomPhoto(activeIndex)} alt={`Foto contoh kamar ${active.name}`} width={1200} height={900} />
         <figcaption>Foto contoh</figcaption>
@@ -283,13 +303,13 @@ function PayGauge() {
   }, [pay]);
 
   const value = parseMoney(text);
-  const halfTyped = /^\s*(rp)?\s*\d+(?:[.,]\d+)*\s*(r|ri|rib|j|ju|jut)?\s*$/i.test(text);
+  const halfTyped = /^\s*(rp)?\s*\d+(?:[.,]\d+)*\s*(r|ri|rib|j|ju|jut)?\s*$/i.test(text) || isHalfTypedWords(text);
   const unreadable = text.trim() !== '' && value === null && (touched || !halfTyped);
   const error =
     text === ''
       ? null
       : unreadable
-        ? 'Tulis angka, contoh 6.000.000 atau 6jt.'
+        ? 'Tulis angka, contoh 6.000.000, 6jt atau enam juta.'
         : value !== null && value < PAY_FLOOR
           ? `Gaji bersih per bulan minimal ${formatCurrency(PAY_FLOOR)}. Terbaca ${formatCurrency(value)}.`
           : null;
