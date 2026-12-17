@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Fragment, type Ref, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, Fragment, type Ref, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorSwing, IconArrow, IconChat, IconCheck, IconClear, IconHeart, IconStar } from '@/components/icons';
 import {
   type Fit,
@@ -10,8 +10,7 @@ import {
   formatCurrency,
   formatDistance,
   formatRating,
-  formatWords,
-  groupDigits,
+    groupDigits,
   hasMoneyWords,
   isHalfTypedWords,
   parseMoney,
@@ -34,7 +33,7 @@ export default function HomePage() {
 
   const [activeId, setActiveId] = useState<string>(kosList[0].id);
   const [sortBy, setSortBy] = useState<SortKey>('harga');
-  const [inlineOpen, setInlineOpen] = useState(true);
+  const [inlineOpen, setInlineOpen] = useState(false);
   const picked = useRef(false);
   const slipRef = useRef<HTMLElement>(null);
   const inlineRef = useRef<HTMLElement>(null);
@@ -67,12 +66,26 @@ export default function HomePage() {
   const cheapest = Math.min(...kosList.map((item) => item.price));
   const priciest = Math.max(...kosList.map((item) => item.price));
 
+  const rank = new Map(sorted.map((item, i) => [item.id, i]));
+  const sortButtons = (['harga', 'jarak'] as const).map((option) => (
+    <button
+      type="button"
+      key={option}
+      className="seg-btn"
+      aria-pressed={sortBy === option}
+      onClick={() => setSortBy(option)}
+    >
+      {option === 'harga' ? 'Termurah' : 'Terdekat ke stasiun'}
+    </button>
+  ));
+
   const renderDoors = (from: number, to: number, row: 'top' | 'bottom') =>
     kosList.slice(from, to).map((item, i) => (
       <Fragment key={item.id}>
         <Door
           item={item}
           index={from + i}
+          rank={rank.get(item.id) ?? 0}
           row={row}
           selected={active.id === item.id}
           saved={saved.includes(item.id)}
@@ -82,6 +95,7 @@ export default function HomePage() {
         {active.id === item.id && inlineOpen ? (
           <Slip
             className="slip slip--inline"
+            style={{ '--rank': rank.get(item.id) ?? 0 } as CSSProperties}
             innerRef={inlineRef}
             active={active}
             activeIndex={activeIndex}
@@ -100,25 +114,25 @@ export default function HomePage() {
       <div className="field">
         <section className="plan" aria-label="Denah Lorong">
           <div className="hall-copy">
-            <h1 className="title">
-              <span className="num">{kosList.length}</span> kos, Rp {formatWords(cheapest)} sampai {formatWords(priciest)}
-            </h1>
+            <h1 className="title">Lorong</h1>
             <div className="hall-text">
-              <p className="stat">Harga sewa per bulan. Isi gajimu dulu, lalu ketuk pintu untuk membuka kosnya.</p>
+              <p className="stat">
+                <span className="num">{kosList.length}</span> pintu kos, sewa {formatCurrency(cheapest)} sampai{' '}
+                {formatCurrency(priciest)} per bulan. Ketuk pintu untuk membuka kosnya.
+              </p>
+              {pay ? (
+                <p className="corridor">
+                  <span className="corridor-key" aria-hidden="true" />
+                  Pintu bergaris makan lebih dari 40% gaji.
+                </p>
+              ) : null}
               <PayGauge />
             </div>
           </div>
+          <div className="seg seg--doors" role="group" aria-label="Urutkan pintu">
+            {sortButtons}
+          </div>
           <div className="doors doors-top">{renderDoors(0, 5, 'top')}</div>
-          <p className="corridor">
-            {pay ? (
-              <>
-                <span className="corridor-key" aria-hidden="true" />
-                garis = lebih dari 40% gaji
-              </>
-            ) : (
-              'Ketuk pintu untuk membuka kosnya.'
-            )}
-          </p>
           <div className="doors doors-bottom">{renderDoors(5, 10, 'bottom')}</div>
         </section>
 
@@ -138,17 +152,7 @@ export default function HomePage() {
         <div className="roster-head">
           <h2 className="h-mid">Semua kos</h2>
           <div className="seg" role="group" aria-label="Urutkan daftar">
-            {(['harga', 'jarak'] as const).map((option) => (
-              <button
-                type="button"
-                key={option}
-                className="seg-btn"
-                aria-pressed={sortBy === option}
-                onClick={() => setSortBy(option)}
-              >
-                {option === 'harga' ? 'Termurah' : 'Terdekat ke stasiun'}
-              </button>
-            ))}
+            {sortButtons}
           </div>
         </div>
         <ol className="index">
@@ -162,7 +166,10 @@ export default function HomePage() {
                     {kosTypeLabel[item.type]} · <span className="num">{formatDistance(item.distance_km)}</span> ke stasiun
                   </span>
                 </span>
-                <span className="index-rent fig">{formatCurrency(item.price)}</span>
+                <span className="index-rent fig">
+                  {formatCurrency(item.price)}
+                  {pay ? <span className="index-share"> · {rentShare(item.price, pay)}%</span> : null}
+                </span>
                 <IconArrow className="index-go" />
               </Link>
             </li>
@@ -176,6 +183,7 @@ export default function HomePage() {
 
 type SlipProps = {
   className: string;
+  style?: CSSProperties;
   innerRef: Ref<HTMLElement>;
   active: Kos;
   activeIndex: number;
@@ -186,9 +194,9 @@ type SlipProps = {
   onClose?: () => void;
 };
 
-function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, onSave, onClose }: SlipProps) {
+function Slip({ className, style, innerRef, active, activeIndex, share, pay, isSaved, onSave, onClose }: SlipProps) {
   return (
-    <aside className={className} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
+    <aside className={className} style={style} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
       {onClose ? (
         <button type="button" className="slip-close" onClick={onClose}>
           Tutup <IconClear />
@@ -251,6 +259,7 @@ function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, o
 type DoorProps = {
   item: Kos;
   index: number;
+  rank: number;
   row: 'top' | 'bottom';
   selected: boolean;
   saved: boolean;
@@ -258,7 +267,7 @@ type DoorProps = {
   onPick: (id: string) => void;
 };
 
-function Door({ item, index, row, selected, saved, share, onPick }: DoorProps) {
+function Door({ item, index, rank, row, selected, saved, share, onPick }: DoorProps) {
   const fit: Fit | undefined = share === null ? undefined : fitOf(share);
   return (
     <button
@@ -268,6 +277,7 @@ function Door({ item, index, row, selected, saved, share, onPick }: DoorProps) {
       data-selected={selected}
       data-saved={saved}
       data-fit={fit}
+      style={{ '--rank': rank } as CSSProperties}
       aria-pressed={selected}
       aria-label={`Kos ${roomNumber(index)}, ${item.name}, ${kosTypeLabel[item.type]}, ${formatDistance(item.distance_km)}, ${formatCurrency(item.price)} per bulan${share !== null && fit ? `, ${share}% gaji, ${fitWord[fit]}` : ''}${saved ? ', tersimpan' : ''}`}
       onClick={() => onPick(item.id)}
@@ -276,13 +286,15 @@ function Door({ item, index, row, selected, saved, share, onPick }: DoorProps) {
         Kos {roomNumber(index)}
         {saved ? <IconHeart filled className="door-heart" /> : null}
       </span>
-      <span className="door-name">{item.name}</span>
+      <span className="door-name">
+        <span className="door-band">{item.name}</span>
+      </span>
       <span className="door-meta">
         {kosTypeLabel[item.type]} · <span className="num">{formatDistance(item.distance_km)}</span>
       </span>
-      <span className="door-rent fig">
-        {formatCurrency(item.price)}
-        {share !== null ? <span className="door-share"> · {share}%</span> : null}
+      <span className="door-rent">
+        <span className="door-band fig">{formatCurrency(item.price)}</span>
+        {share !== null ? <span className="door-share door-band fig">{share}% gaji</span> : null}
       </span>
       <DoorSwing open={selected} />
     </button>

@@ -77,7 +77,7 @@ export default function SavedPage() {
     },
     {
       label: 'Selisih dari termurah',
-      cell: (item) => (item.price === cheapest ? 'Rp 0' : `+${formatCurrency(item.price - cheapest)}`)
+      cell: (item) => (item.price === cheapest ? 'Rp\u00a00' : `+${formatCurrency(item.price - cheapest)}`)
     },
     { label: 'Sewa per tahun', cell: (item) => formatCurrency(pricePerYear(item.price)) },
     ...(pay
