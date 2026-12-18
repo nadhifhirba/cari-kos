@@ -34,7 +34,7 @@ export default function Chrome({ children }: { children: ReactNode }) {
           <Mark />
           <Wordmark />
         </Link>
-        <nav className="dock" aria-label="Halaman utama" data-detail={pathname.startsWith('/detail')}>
+        <nav className="dock" aria-label="Halaman utama">
           {links.map(({ href, label, Icon }) => {
             const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
             return (

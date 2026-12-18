@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { IconArrow, IconBack, IconChat, IconCheck, IconHeart, IconPhone, IconStar } from '@/components/icons';
-import { roomSize } from '@/lib/room';
+import RoomDrawing, { roomSize } from '@/components/room-drawing';
 import {
   fitOf,
   fitWord,
@@ -74,10 +74,16 @@ export default function DetailPage() {
       </section>
 
       <div className="detail-grid">
-        <figure className="figure figure-hero">
-          <img className="photo" src={roomPhoto(index)} alt={`Foto contoh kamar ${item.name}`} width={1200} height={900} />
-          <figcaption>Foto contoh suasana kamar kos, bukan foto kamar ini.</figcaption>
-        </figure>
+        <div className="stack">
+          <figure className="figure figure-hero">
+            <img className="photo" src={roomPhoto(index)} alt={`Foto contoh kamar ${item.name}`} width={1200} height={900} />
+            <figcaption>Foto contoh suasana kamar kos, bukan foto kamar ini.</figcaption>
+          </figure>
+          <figure className="figure figure-plan">
+            <RoomDrawing kode={item.id} facilities={item.facilities} label={`Denah ${item.name}`} />
+            <figcaption>Denah kamar di kos {number}. Ukuran perkiraan, cek langsung saat survei.</figcaption>
+          </figure>
+        </div>
 
         <section className="spec" aria-label="Rincian kamar">
           <p className="spec-price">

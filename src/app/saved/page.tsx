@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { roomSize } from '@/lib/room';
+import RoomDrawing, { roomSize } from '@/components/room-drawing';
 import { IconArrow, IconHeart } from '@/components/icons';
 import {
   fitOf,
@@ -12,8 +12,7 @@ import {
   formatMetre,
   pricePerYear,
   rentShare,
-  roomNumber,
-  roomPhoto
+  roomNumber
 } from '@/lib/format';
 import { type Kos, useKosStore } from '@/lib/store';
 import { Mark } from '@/components/logo';
@@ -77,7 +76,7 @@ export default function SavedPage() {
     },
     {
       label: 'Selisih dari termurah',
-      cell: (item) => (item.price === cheapest ? 'Rp\u00a00' : `+${formatCurrency(item.price - cheapest)}`)
+      cell: (item) => (item.price === cheapest ? 'Rp 0' : `+${formatCurrency(item.price - cheapest)}`)
     },
     { label: 'Sewa per tahun', cell: (item) => formatCurrency(pricePerYear(item.price)) },
     ...(pay
@@ -187,13 +186,7 @@ export default function SavedPage() {
             <>
               <div className="solo">
                 <figure className="figure solo-plan">
-                  <img
-                    className="photo"
-                    src={roomPhoto(kos.indexOf(savedKos[0]))}
-                    alt={`Foto contoh kamar ${savedKos[0].name}`}
-                    width={1200}
-                    height={900}
-                  />
+                  <RoomDrawing kode={savedKos[0].id} facilities={savedKos[0].facilities} label={`Denah kamar ${savedKos[0].name}`} />
                   <figcaption>
                     Kos {roomNumber(kos.indexOf(savedKos[0]))} · {savedKos[0].name}
                   </figcaption>
@@ -227,6 +220,7 @@ export default function SavedPage() {
                       <th scope="col" key={item.id}>
                         <span className="compare-no fig">Kos {roomNumber(kos.indexOf(item))}</span>
                         <span className="compare-name">{item.name}</span>
+                        <RoomDrawing kode={item.id} facilities={item.facilities} label={`Denah kamar ${item.name}`} />
                       </th>
                     ))}
                   </tr>

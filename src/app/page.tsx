@@ -1,18 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { type CSSProperties, Fragment, type Ref, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, type Ref, useEffect, useMemo, useRef, useState } from 'react';
 import { DoorSwing, IconArrow, IconChat, IconCheck, IconClear, IconHeart, IconStar } from '@/components/icons';
+import RoomDrawing, { roomSize } from '@/components/room-drawing';
 import {
   type Fit,
   fitOf,
   fitWord,
   formatCurrency,
   formatDistance,
+  formatMetre,
   formatRating,
-    groupDigits,
+  groupDigits,
   hasMoneyWords,
-  isHalfTypedWords,
   parseMoney,
   rentShare,
   roomNumber,
@@ -33,7 +34,6 @@ export default function HomePage() {
 
   const [activeId, setActiveId] = useState<string>(kosList[0].id);
   const [sortBy, setSortBy] = useState<SortKey>('harga');
-  const [inlineOpen, setInlineOpen] = useState(false);
   const picked = useRef(false);
   const slipRef = useRef<HTMLElement>(null);
   const inlineRef = useRef<HTMLElement>(null);
@@ -41,7 +41,6 @@ export default function HomePage() {
   const pick = (id: string) => {
     picked.current = true;
     setActiveId(id);
-    setInlineOpen(true);
   };
 
   useEffect(() => {
@@ -66,36 +65,21 @@ export default function HomePage() {
   const cheapest = Math.min(...kosList.map((item) => item.price));
   const priciest = Math.max(...kosList.map((item) => item.price));
 
-  const rank = new Map(sorted.map((item, i) => [item.id, i]));
-  const sortButtons = (['harga', 'jarak'] as const).map((option) => (
-    <button
-      type="button"
-      key={option}
-      className="seg-btn"
-      aria-pressed={sortBy === option}
-      onClick={() => setSortBy(option)}
-    >
-      {option === 'harga' ? 'Termurah' : 'Terdekat ke stasiun'}
-    </button>
-  ));
-
   const renderDoors = (from: number, to: number, row: 'top' | 'bottom') =>
     kosList.slice(from, to).map((item, i) => (
       <Fragment key={item.id}>
         <Door
           item={item}
           index={from + i}
-          rank={rank.get(item.id) ?? 0}
           row={row}
           selected={active.id === item.id}
           saved={saved.includes(item.id)}
           share={pay ? rentShare(item.price, pay) : null}
           onPick={pick}
         />
-        {active.id === item.id && inlineOpen ? (
+        {active.id === item.id ? (
           <Slip
             className="slip slip--inline"
-            style={{ '--rank': rank.get(item.id) ?? 0 } as CSSProperties}
             innerRef={inlineRef}
             active={active}
             activeIndex={activeIndex}
@@ -103,7 +87,6 @@ export default function HomePage() {
             pay={pay}
             isSaved={isSaved}
             onSave={() => toggleSaved(active.id)}
-            onClose={() => setInlineOpen(false)}
           />
         ) : null}
       </Fragment>
@@ -120,17 +103,8 @@ export default function HomePage() {
                 <span className="num">{kosList.length}</span> pintu kos, sewa {formatCurrency(cheapest)} sampai{' '}
                 {formatCurrency(priciest)} per bulan. Ketuk pintu untuk membuka kosnya.
               </p>
-              {pay ? (
-                <p className="corridor">
-                  <span className="corridor-key" aria-hidden="true" />
-                  Pintu bergaris makan lebih dari 40% gaji.
-                </p>
-              ) : null}
               <PayGauge />
             </div>
-          </div>
-          <div className="seg seg--doors" role="group" aria-label="Urutkan pintu">
-            {sortButtons}
           </div>
           <div className="doors doors-top">{renderDoors(0, 5, 'top')}</div>
           <div className="doors doors-bottom">{renderDoors(5, 10, 'bottom')}</div>
@@ -152,7 +126,17 @@ export default function HomePage() {
         <div className="roster-head">
           <h2 className="h-mid">Semua kos</h2>
           <div className="seg" role="group" aria-label="Urutkan daftar">
-            {sortButtons}
+            {(['harga', 'jarak'] as const).map((option) => (
+              <button
+                type="button"
+                key={option}
+                className="seg-btn"
+                aria-pressed={sortBy === option}
+                onClick={() => setSortBy(option)}
+              >
+                {option === 'harga' ? 'Termurah' : 'Terdekat ke stasiun'}
+              </button>
+            ))}
           </div>
         </div>
         <ol className="index">
@@ -166,10 +150,7 @@ export default function HomePage() {
                     {kosTypeLabel[item.type]} · <span className="num">{formatDistance(item.distance_km)}</span> ke stasiun
                   </span>
                 </span>
-                <span className="index-rent fig">
-                  {formatCurrency(item.price)}
-                  {pay ? <span className="index-share"> · {rentShare(item.price, pay)}%</span> : null}
-                </span>
+                <span className="index-rent fig">{formatCurrency(item.price)}</span>
                 <IconArrow className="index-go" />
               </Link>
             </li>
@@ -183,7 +164,6 @@ export default function HomePage() {
 
 type SlipProps = {
   className: string;
-  style?: CSSProperties;
   innerRef: Ref<HTMLElement>;
   active: Kos;
   activeIndex: number;
@@ -191,21 +171,24 @@ type SlipProps = {
   pay: number | null;
   isSaved: boolean;
   onSave: () => void;
-  onClose?: () => void;
 };
 
-function Slip({ className, style, innerRef, active, activeIndex, share, pay, isSaved, onSave, onClose }: SlipProps) {
+function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, onSave }: SlipProps) {
+  const size = roomSize(active.id);
   return (
-    <aside className={className} style={style} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
-      {onClose ? (
-        <button type="button" className="slip-close" onClick={onClose}>
-          Tutup <IconClear />
-        </button>
-      ) : null}
-      <figure className="slip-photo" key={active.id}>
-        <img src={roomPhoto(activeIndex)} alt={`Foto contoh kamar ${active.name}`} width={1200} height={900} />
-        <figcaption>Foto contoh</figcaption>
-      </figure>
+    <aside className={className} ref={innerRef} aria-label="Kos yang sedang dibuka" aria-live="polite">
+      <div className="slip-media" key={active.id}>
+        <figure className="slip-photo">
+          <img src={roomPhoto(activeIndex)} alt={`Foto contoh kamar ${active.name}`} width={1200} height={900} />
+          <figcaption>Foto contoh</figcaption>
+        </figure>
+        <figure className="slip-plan">
+          <RoomDrawing kode={active.id} facilities={active.facilities} label={`Denah kamar ${active.name}`} />
+          <figcaption>
+            Denah <span className="num">{formatMetre(size.w)} × {formatMetre(size.d)} m</span>
+          </figcaption>
+        </figure>
+      </div>
       <div className="slip-main">
         <p className="slip-key">
           Kos {roomNumber(activeIndex)} · {kosTypeLabel[active.type]} · <IconStar />{' '}
@@ -259,7 +242,6 @@ function Slip({ className, style, innerRef, active, activeIndex, share, pay, isS
 type DoorProps = {
   item: Kos;
   index: number;
-  rank: number;
   row: 'top' | 'bottom';
   selected: boolean;
   saved: boolean;
@@ -267,7 +249,7 @@ type DoorProps = {
   onPick: (id: string) => void;
 };
 
-function Door({ item, index, rank, row, selected, saved, share, onPick }: DoorProps) {
+function Door({ item, index, row, selected, saved, share, onPick }: DoorProps) {
   const fit: Fit | undefined = share === null ? undefined : fitOf(share);
   return (
     <button
@@ -277,7 +259,6 @@ function Door({ item, index, rank, row, selected, saved, share, onPick }: DoorPr
       data-selected={selected}
       data-saved={saved}
       data-fit={fit}
-      style={{ '--rank': rank } as CSSProperties}
       aria-pressed={selected}
       aria-label={`Kos ${roomNumber(index)}, ${item.name}, ${kosTypeLabel[item.type]}, ${formatDistance(item.distance_km)}, ${formatCurrency(item.price)} per bulan${share !== null && fit ? `, ${share}% gaji, ${fitWord[fit]}` : ''}${saved ? ', tersimpan' : ''}`}
       onClick={() => onPick(item.id)}
@@ -286,15 +267,13 @@ function Door({ item, index, rank, row, selected, saved, share, onPick }: DoorPr
         Kos {roomNumber(index)}
         {saved ? <IconHeart filled className="door-heart" /> : null}
       </span>
-      <span className="door-name">
-        <span className="door-band">{item.name}</span>
-      </span>
+      <span className="door-name">{item.name}</span>
       <span className="door-meta">
         {kosTypeLabel[item.type]} · <span className="num">{formatDistance(item.distance_km)}</span>
       </span>
-      <span className="door-rent">
-        <span className="door-band fig">{formatCurrency(item.price)}</span>
-        {share !== null ? <span className="door-share door-band fig">{share}% gaji</span> : null}
+      <span className="door-rent fig">
+        {formatCurrency(item.price)}
+        {share !== null ? <span className="door-share"> · {share}%</span> : null}
       </span>
       <DoorSwing open={selected} />
     </button>
@@ -315,17 +294,14 @@ function PayGauge() {
   }, [pay]);
 
   const value = parseMoney(text);
-  const halfTyped = /^\s*(rp)?\s*\d+(?:[.,]\d+)*\s*(r|ri|rib|j|ju|jut)?\s*$/i.test(text) || isHalfTypedWords(text);
-  const unreadable = text.trim() !== '' && value === null && (touched || !halfTyped);
   const error =
     text === ''
       ? null
-      : unreadable
-        ? 'Tulis angka, contoh 6.000.000, 6jt atau enam juta.'
-        : value !== null && value < PAY_FLOOR
+      : value === null
+        ? 'Tulis angka saja, atau pakai rb dan jt, contoh 6jt atau 6.500.000.'
+        : value < PAY_FLOOR
           ? `Gaji bersih per bulan minimal ${formatCurrency(PAY_FLOOR)}. Terbaca ${formatCurrency(value)}.`
           : null;
-  const showError = error !== null && (touched || unreadable);
 
   const commit = (next: string) => {
     setText(next);
@@ -355,7 +331,7 @@ function PayGauge() {
           autoComplete="off"
           placeholder="contoh 6.000.000 atau 6jt"
           value={text}
-          aria-invalid={showError}
+          aria-invalid={touched && error !== null}
           aria-describedby="gaji-pesan"
           onFocus={(event) => {
             freshFocus.current = true;
@@ -390,8 +366,8 @@ function PayGauge() {
           </button>
         ) : null}
       </div>
-      <p id="gaji-pesan" className="gauge-msg" data-state={showError ? 'error' : 'ok'} aria-live="polite">
-        {showError ? (
+      <p id="gaji-pesan" className="gauge-msg" data-state={touched && error ? 'error' : 'ok'} aria-live="polite">
+        {touched && error ? (
           <span className="gauge-error">{error}</span>
         ) : pay ? (
           <>
