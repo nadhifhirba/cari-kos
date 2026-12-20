@@ -33,6 +33,7 @@ export default function HomePage() {
   const pay = useKosStore((state) => state.pay);
 
   const [activeId, setActiveId] = useState<string>(kosList[0].id);
+  const [opened, setOpened] = useState(false);
   const [sortBy, setSortBy] = useState<SortKey>('harga');
   const picked = useRef(false);
   const slipRef = useRef<HTMLElement>(null);
@@ -40,6 +41,7 @@ export default function HomePage() {
 
   const pick = (id: string) => {
     picked.current = true;
+    setOpened(true);
     setActiveId(id);
   };
 
@@ -77,7 +79,7 @@ export default function HomePage() {
           share={pay ? rentShare(item.price, pay) : null}
           onPick={pick}
         />
-        {active.id === item.id ? (
+        {opened && active.id === item.id ? (
           <Slip
             className="slip slip--inline"
             innerRef={inlineRef}
@@ -95,7 +97,7 @@ export default function HomePage() {
   return (
     <>
       <div className="field">
-        <section className="plan" aria-label="Denah Lorong">
+        <section className="plan" aria-label="Denah Lorong" data-opened={opened}>
           <div className="hall-copy">
             <h1 className="title">Lorong</h1>
             <div className="hall-text">
@@ -182,12 +184,12 @@ function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, o
           <img src={roomPhoto(activeIndex)} alt={`Foto contoh kamar ${active.name}`} width={1200} height={900} />
           <figcaption>Foto contoh</figcaption>
         </figure>
-        <figure className="slip-plan">
-          <RoomDrawing kode={active.id} facilities={active.facilities} label={`Denah kamar ${active.name}`} />
-          <figcaption>
-            Denah <span className="num">{formatMetre(size.w)} × {formatMetre(size.d)} m</span>
-          </figcaption>
-        </figure>
+        <PlanButton
+          kode={active.id}
+          name={active.name}
+          facilities={active.facilities}
+          size={`${formatMetre(size.w)} × ${formatMetre(size.d)} m`}
+        />
       </div>
       <div className="slip-main">
         <p className="slip-key">
@@ -219,7 +221,7 @@ function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, o
         </p>
         <div className="slip-actions">
           <a className="btn btn-fill" href={waLink(active.contact, active.name)} target="_blank" rel="noreferrer">
-            <IconChat /> Hubungi
+            <IconChat /> Hubungi lewat WhatsApp
           </a>
           <Link className="btn btn-line" href={`/detail/${active.id}`}>
             Detail <IconArrow />
@@ -236,6 +238,51 @@ function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, o
         </div>
       </div>
     </aside>
+  );
+}
+
+type PlanButtonProps = { kode: string; name: string; facilities: string[]; size: string };
+
+function PlanButton({ kode, name, facilities, size }: PlanButtonProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
+  return (
+    <figure className="slip-plan">
+      <button
+        type="button"
+        ref={openerRef}
+        className="slip-plan-open"
+        aria-haspopup="dialog"
+        onClick={() => dialogRef.current?.showModal()}
+      >
+        <RoomDrawing kode={kode} facilities={facilities} label={`Denah kamar ${name}`} />
+        <figcaption>
+          Denah <span className="num">{size}</span>
+          <span className="slip-plan-more">Perbesar denah</span>
+        </figcaption>
+      </button>
+      <dialog
+        ref={dialogRef}
+        className="plan-dialog"
+        aria-labelledby={`plan-title-${kode}`}
+        onClose={() => openerRef.current?.focus()}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="plan-dialog-head">
+          <h2 className="plan-dialog-title" id={`plan-title-${kode}`}>
+            Denah {name}, <span className="num">{size}</span>
+          </h2>
+          <button type="button" className="btn btn-line" onClick={() => dialogRef.current?.close()}>
+            Tutup
+          </button>
+        </div>
+        <div className="plan-dialog-body">
+          <RoomDrawing kode={kode} facilities={facilities} label={`Denah kamar ${name}, ukuran ${size}`} />
+        </div>
+      </dialog>
+    </figure>
   );
 }
 
@@ -378,6 +425,16 @@ function PayGauge() {
           'Isi gajimu, tiap pintu lalu menunjukkan bagian gaji yang habis untuk sewanya.'
         )}
       </p>
+      <ul className="gauge-key" aria-label="Arti tanda di pintu">
+        <li>
+          <span className="gauge-swatch" aria-hidden="true" />
+          30% gaji atau kurang, masih aman
+        </li>
+        <li>
+          <span className="gauge-swatch gauge-swatch--heavy" aria-hidden="true" />
+          Bergaris: lebih dari 40% gaji, berat
+        </li>
+      </ul>
     </div>
   );
 }
