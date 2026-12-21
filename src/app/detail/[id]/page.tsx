@@ -14,6 +14,7 @@ import {
   formatRating,
   pricePerYear,
   rentShare,
+  shareText,
   roomNumber,
   waLink
 } from '@/lib/format';
@@ -105,7 +106,7 @@ export default function DetailPage() {
               <div className="spec-row">
                 <dt>Bagian gajimu</dt>
                 <dd>
-                  <span className="fig">{share}%</span>, {fitWord[fitOf(share)]}
+                  <span className="fig">{shareText(share)}%</span>, {fitWord[fitOf(share)]}
                 </dd>
               </div>
             ) : null}

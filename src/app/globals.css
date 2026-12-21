@@ -388,6 +388,7 @@ html:has(.contact-bar) { scroll-padding-bottom: 96px; }
 .gauge-input { width: 100%; min-height: 48px; padding: 0 12px 0 44px; font-size: 18px; border: 2px solid var(--plaster); background: var(--plaster-hi); color: var(--ink); }
 .gauge-input[aria-invalid='true'] { border-color: var(--plaster); box-shadow: inset 0 -4px 0 var(--danger); }
 .gauge-msg { font-size: 16px; line-height: 1.5; min-height: calc(3 * 1.5em); }
+.gauge-msg[data-state='hint'] .num { font-weight: 500; }
 .gauge-error { display: block; font-weight: 700; background: var(--plaster); color: var(--danger); padding: 8px 10px; border-left: 4px solid var(--danger); }
 
 .door-share { font-family: var(--font-mono); }

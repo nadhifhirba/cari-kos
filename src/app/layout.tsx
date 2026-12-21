@@ -14,7 +14,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Lorong', statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }], apple: '/icons/apple-touch-icon.png' },
   title: 'Lorong · cari kos lewat denah lorongnya',
   description:
     'Lorong menggambar daftar kos sebagai denah satu lorong: tiap kamar membawa sewa bulanan, jarak, fasilitas, dan kontak pemilik.',

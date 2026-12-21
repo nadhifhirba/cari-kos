@@ -12,6 +12,7 @@ import {
   formatMetre,
   pricePerYear,
   rentShare,
+  shareText,
   roomNumber
 } from '@/lib/format';
 import { type Kos, useKosStore } from '@/lib/store';
@@ -85,7 +86,7 @@ export default function SavedPage() {
             label: 'Bagian gajimu',
             cell: (item: Kos) => {
               const share = rentShare(item.price, pay);
-              return `${share}%, ${fitWord[fitOf(share)]}`;
+              return `${shareText(share)}%, ${fitWord[fitOf(share)]}`;
             }
           }
         ]

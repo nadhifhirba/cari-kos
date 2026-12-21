@@ -38,7 +38,13 @@ export const readDigits = (text: string) => Number(text.replace(/\D/g, ''));
 
 export type Fit = 'ok' | 'tight' | 'heavy';
 
-export const rentShare = (price: number, pay: number) => Math.round((price / pay) * 100);
+export const rentShare = (price: number, pay: number) => (price / pay) * 100;
+
+export const shareText = (share: number) => {
+  const whole = Math.round(share);
+  if ((whole === 30 || whole === 40) && Math.abs(share - whole) >= 0.05) return share.toFixed(1).replace('.', ',');
+  return String(whole);
+};
 
 export const fitOf = (share: number): Fit => (share <= 30 ? 'ok' : share <= 40 ? 'tight' : 'heavy');
 

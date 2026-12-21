@@ -16,6 +16,7 @@ import {
   hasMoneyWords,
   parseMoney,
   rentShare,
+  shareText,
   roomNumber,
   roomPhoto,
   waLink
@@ -23,6 +24,7 @@ import {
 import { Kos, kosTypeLabel, useKosStore } from '@/lib/store';
 
 const PAY_FLOOR = 500000;
+const SAMPLE_PAY = 6000000;
 
 type SortKey = 'harga' | 'jarak';
 
@@ -35,6 +37,7 @@ export default function HomePage() {
   const [activeId, setActiveId] = useState<string>(kosList[0].id);
   const [opened, setOpened] = useState(false);
   const [sortBy, setSortBy] = useState<SortKey>('harga');
+  const [phone, setPhone] = useState(false);
   const picked = useRef(false);
   const slipRef = useRef<HTMLElement>(null);
   const inlineRef = useRef<HTMLElement>(null);
@@ -44,6 +47,14 @@ export default function HomePage() {
     setOpened(true);
     setActiveId(id);
   };
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 700px)');
+    const sync = () => setPhone(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     if (!picked.current) return;
@@ -75,6 +86,7 @@ export default function HomePage() {
           index={from + i}
           row={row}
           selected={active.id === item.id}
+          shut={phone && !opened}
           saved={saved.includes(item.id)}
           share={pay ? rentShare(item.price, pay) : null}
           onPick={pick}
@@ -202,7 +214,7 @@ function Slip({ className, innerRef, active, activeIndex, share, pay, isSaved, o
         </p>
         {share !== null && pay ? (
           <p className="slip-fit" data-fit={fitOf(share)}>
-            Sewa ini <span className="num">{share}%</span> gajimu, {fitWord[fitOf(share)]}. Sisa{' '}
+            Sewa ini <span className="num">{shareText(share)}%</span> gajimu, {fitWord[fitOf(share)]}. Sisa{' '}
             <span className="num">{formatCurrency(Math.max(pay - active.price, 0))}</span> per bulan untuk hidup.
           </p>
         ) : null}
@@ -291,12 +303,13 @@ type DoorProps = {
   index: number;
   row: 'top' | 'bottom';
   selected: boolean;
+  shut: boolean;
   saved: boolean;
   share: number | null;
   onPick: (id: string) => void;
 };
 
-function Door({ item, index, row, selected, saved, share, onPick }: DoorProps) {
+function Door({ item, index, row, selected, shut, saved, share, onPick }: DoorProps) {
   const fit: Fit | undefined = share === null ? undefined : fitOf(share);
   return (
     <button
@@ -306,8 +319,8 @@ function Door({ item, index, row, selected, saved, share, onPick }: DoorProps) {
       data-selected={selected}
       data-saved={saved}
       data-fit={fit}
-      aria-pressed={selected}
-      aria-label={`Kos ${roomNumber(index)}, ${item.name}, ${kosTypeLabel[item.type]}, ${formatDistance(item.distance_km)}, ${formatCurrency(item.price)} per bulan${share !== null && fit ? `, ${share}% gaji, ${fitWord[fit]}` : ''}${saved ? ', tersimpan' : ''}`}
+      aria-pressed={selected && !shut}
+      aria-label={`Kos ${roomNumber(index)}, ${item.name}, ${kosTypeLabel[item.type]}, ${formatDistance(item.distance_km)}, ${formatCurrency(item.price)} per bulan${share !== null && fit ? `, ${shareText(share)}% gaji, ${fitWord[fit]}` : ''}${saved ? ', tersimpan' : ''}`}
       onClick={() => onPick(item.id)}
     >
       <span className="door-no fig">
@@ -320,9 +333,9 @@ function Door({ item, index, row, selected, saved, share, onPick }: DoorProps) {
       </span>
       <span className="door-rent fig">
         {formatCurrency(item.price)}
-        {share !== null ? <span className="door-share"> · {share}%</span> : null}
+        {share !== null ? <span className="door-share"> · {shareText(share)}%</span> : null}
       </span>
-      <DoorSwing open={selected} />
+      <DoorSwing open={selected && !shut} />
     </button>
   );
 }
@@ -357,8 +370,9 @@ function PayGauge() {
     else if (amount !== null && amount >= PAY_FLOOR) setPay(amount);
   };
 
-  const light = pay ? kosList.filter((item) => fitOf(rentShare(item.price, pay)) === 'ok').length : 0;
-  const heavy = pay ? kosList.filter((item) => fitOf(rentShare(item.price, pay)) === 'heavy').length : 0;
+  const basis = pay ?? SAMPLE_PAY;
+  const light = kosList.filter((item) => fitOf(rentShare(item.price, basis)) === 'ok').length;
+  const heavy = kosList.filter((item) => fitOf(rentShare(item.price, basis)) === 'heavy').length;
 
   return (
     <div className="gauge">
@@ -413,7 +427,7 @@ function PayGauge() {
           </button>
         ) : null}
       </div>
-      <p id="gaji-pesan" className="gauge-msg" data-state={touched && error ? 'error' : 'ok'} aria-live="polite">
+      <p id="gaji-pesan" className="gauge-msg" data-state={touched && error ? 'error' : pay ? 'ok' : 'hint'} aria-live="polite">
         {touched && error ? (
           <span className="gauge-error">{error}</span>
         ) : pay ? (
@@ -422,13 +436,21 @@ function PayGauge() {
             atau kurang. <span className="num">{heavy}</span> pintu bergaris, lebih dari 40%.
           </>
         ) : (
-          'Isi gajimu, tiap pintu lalu menunjukkan bagian gaji yang habis untuk sewanya.'
+          <>
+            Contoh gaji {formatCurrency(SAMPLE_PAY)}: <span className="num">{light}</span> dari{' '}
+            <span className="num">{kosList.length}</span> pintu makan 30% gaji atau kurang.{' '}
+            <span className="num">{heavy}</span> pintu bergaris, lebih dari 40%.
+          </>
         )}
       </p>
       <ul className="gauge-key" aria-label="Arti tanda di pintu">
         <li>
           <span className="gauge-swatch" aria-hidden="true" />
           30% gaji atau kurang, masih aman
+        </li>
+        <li>
+          <span className="gauge-swatch" aria-hidden="true" />
+          30 sampai 40% gaji, mulai berat: pintu polos, lihat persennya
         </li>
         <li>
           <span className="gauge-swatch gauge-swatch--heavy" aria-hidden="true" />
