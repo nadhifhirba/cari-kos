@@ -333,7 +333,12 @@ function Door({ item, index, row, selected, shut, saved, share, onPick }: DoorPr
       </span>
       <span className="door-rent fig">
         {formatCurrency(item.price)}
-        {share !== null ? <span className="door-share"> · {shareText(share)}%</span> : null}
+        {share !== null ? (
+          <>
+            {' '}
+            <span className="door-share">·&nbsp;{shareText(share)}%</span>
+          </>
+        ) : null}
       </span>
       <DoorSwing open={selected && !shut} />
     </button>
@@ -373,6 +378,8 @@ function PayGauge() {
   const basis = pay ?? SAMPLE_PAY;
   const light = kosList.filter((item) => fitOf(rentShare(item.price, basis)) === 'ok').length;
   const heavy = kosList.filter((item) => fitOf(rentShare(item.price, basis)) === 'heavy').length;
+  const middle = kosList.length - light - heavy;
+  const echo = pay && value !== null && value >= PAY_FLOOR && hasMoneyWords(text) ? text.trim() : null;
 
   return (
     <div className="gauge">
@@ -432,13 +439,20 @@ function PayGauge() {
           <span className="gauge-error">{error}</span>
         ) : pay ? (
           <>
+            {echo ? (
+              <span className="gauge-echo">
+                {echo} = <span className="num">{formatCurrency(value as number)}</span>.{' '}
+              </span>
+            ) : null}
             <span className="num">{light}</span> dari <span className="num">{kosList.length}</span> pintu makan 30% gaji
-            atau kurang. <span className="num">{heavy}</span> pintu bergaris, lebih dari 40%.
+            atau kurang. <span className="num">{middle}</span> pintu 30 sampai 40%.{' '}
+            <span className="num">{heavy}</span> pintu bergaris, lebih dari 40%.
           </>
         ) : (
           <>
             Contoh gaji {formatCurrency(SAMPLE_PAY)}: <span className="num">{light}</span> dari{' '}
             <span className="num">{kosList.length}</span> pintu makan 30% gaji atau kurang.{' '}
+            <span className="num">{middle}</span> pintu 30 sampai 40%.{' '}
             <span className="num">{heavy}</span> pintu bergaris, lebih dari 40%.
           </>
         )}
@@ -449,7 +463,9 @@ function PayGauge() {
           30% gaji atau kurang, masih aman
         </li>
         <li>
-          <span className="gauge-swatch" aria-hidden="true" />
+          <span className="gauge-sample" aria-hidden="true">
+            37%
+          </span>
           30 sampai 40% gaji, mulai berat: pintu polos, lihat persennya
         </li>
         <li>
