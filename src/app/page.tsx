@@ -332,13 +332,8 @@ function Door({ item, index, row, selected, shut, saved, share, onPick }: DoorPr
         {kosTypeLabel[item.type]} · <span className="num">{formatDistance(item.distance_km)}</span>
       </span>
       <span className="door-rent fig">
-        {formatCurrency(item.price)}
-        {share !== null ? (
-          <>
-            {' '}
-            <span className="door-share">·&nbsp;{shareText(share)}%</span>
-          </>
-        ) : null}
+        <span className="door-price">{formatCurrency(item.price)}</span>
+        {share !== null ? <span className="door-share">{shareText(share)}%</span> : null}
       </span>
       <DoorSwing open={selected && !shut} />
     </button>

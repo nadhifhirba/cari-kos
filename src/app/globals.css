@@ -147,8 +147,14 @@ main { outline: none; }
 .door-meta { font-size: 14px; }
 .door-rent { font-size: 18px; white-space: nowrap; }
 .door:has(.door-share) { container-type: inline-size; }
-.door-rent:has(.door-share) { font-size: clamp(12px, 9.6cqi, 18px); letter-spacing: -0.03em; white-space: normal; }
-.door-share { white-space: nowrap; }
+.door-rent:has(.door-share) {
+  font-size: clamp(12px, 9.6cqi, 18px); letter-spacing: -0.03em; white-space: normal;
+  display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 1.2em; overflow: hidden;
+  min-height: 2.5em; line-height: 1.25;
+}
+.door-price, .door-share { white-space: nowrap; }
+.door-rent:has(.door-share) .door-share { position: relative; }
+.door-rent:has(.door-share) .door-share::before { content: '·'; position: absolute; right: 100%; width: 1.2em; text-align: center; }
 @media (min-width: 701px) {
   .door[data-row='top'] { padding-bottom: 44px; }
 }
@@ -569,7 +575,11 @@ body {
 .gauge-key li { display: flex; align-items: center; gap: 10px; }
 .gauge-swatch { width: 22px; height: 22px; flex: none; background: var(--plaster); border: 2px solid var(--ink); }
 .gauge-swatch--heavy { background-image: repeating-linear-gradient(-45deg, transparent 0 4px, var(--rule) 4px 6px); }
-.gauge-sample { min-width: 22px; flex: none; font-family: var(--font-mono); font-size: 13px; line-height: 22px; text-align: center; letter-spacing: -0.02em; }
+.gauge-sample {
+  width: 22px; height: 22px; flex: none; display: grid; place-items: center;
+  background: var(--plaster); color: var(--ink); border: 2px solid var(--ink);
+  font-family: var(--font-mono); font-size: 9px; font-weight: 700; line-height: 1; letter-spacing: -0.06em; overflow: hidden;
+}
 .gauge-echo { white-space: nowrap; }
 
 /* phones: no door open until one is tapped */
